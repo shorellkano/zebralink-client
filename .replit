@@ -1,0 +1,57 @@
+modules = ["nodejs-20", "web", "postgresql-16"]
+[agent]
+expertMode = true
+integrations = ["javascript_database:1.0.0"]
+
+[nix]
+channel = "stable-25_05"
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["npx", "serve", "dist", "-s", "-l", "5000"]
+build = ["npm", "run", "build"]
+publicDir = "dist"
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[ports]]
+localPort = 4999
+externalPort = 3000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[ports]]
+localPort = 5001
+externalPort = 3001
+
+[userenv]
+
+[userenv.shared]
+VITE_ADMIN_EMAIL = "shorell.kano@gmail.com"
+VITE_SUPABASE_PROJECT_ID = "szituolwrxbfzloqdzbd"
+VITE_SUPABASE_URL = "https://szituolwrxbfzloqdzbd.supabase.co"
+VITE_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6aXR1b2x3cnhiZnpsb3FkemJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3OTg0MzYsImV4cCI6MjA5MDM3NDQzNn0.XrNoQ64IB0VMz8BRwSYQykTrnLOQoUrimvaa3a1tK5A"

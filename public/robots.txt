@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /my-card
+Disallow: /my-card/
+Disallow: /auth
+Disallow: /auth/
+
+Sitemap: https://zebralinkcard.com/sitemap.xml
