@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import zebraLinkLogo from '@/assets/zebralink-logo.png';
 import { Footer } from '@/components/Footer';
+import { SeoSchema } from '@/components/SeoSchema';
 import { usePWAInstall } from '@/hooks/use-pwa-install';
 
 export default function Index() {
@@ -43,9 +44,9 @@ export default function Index() {
 
   usePageMeta({
     title:
-      "ZebraLink Card | Africa's Intelligent Digital Business Card",
+      'ZebraLink | Digital & NFC Business Cards for Africa',
     description:
-      'Create your smart digital business card. Share via NFC tap or QR code, capture leads instantly, and follow up on WhatsApp - built for African professionals.',
+      'Create digital and NFC business cards with ZebraLink. Share by QR or NFC tap, capture leads, manage multiple cards and follow up on WhatsApp - built for African professionals and businesses.',
     ogUrl: 'https://zebralinkcard.com/',
   });
 
@@ -88,6 +89,7 @@ export default function Index() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background overflow-hidden">
+      <SeoSchema />
 
       <header className="py-4 px-4 relative z-10">
 

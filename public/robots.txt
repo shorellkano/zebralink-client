@@ -1,10 +1,19 @@
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 User-agent: *
 Allow: /
 Disallow: /dashboard
-Disallow: /dashboard/
 Disallow: /my-card
-Disallow: /my-card/
 Disallow: /auth
-Disallow: /auth/
+Disallow: /reset-password
+Disallow: /settings
+Disallow: /admin
 
 Sitemap: https://zebralinkcard.com/sitemap.xml

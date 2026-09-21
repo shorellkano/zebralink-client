@@ -1,52 +1,182 @@
 import { useEffect } from 'react';
 
-interface PageMeta {
+type PageMetaOptions = {
   title: string;
   description: string;
-  ogTitle?: string;
-  ogDescription?: string;
   ogImage?: string;
   ogUrl?: string;
   ogType?: string;
+  canonical?: string;
+  noIndex?: boolean;
+};
+
+const DEFAULT_IMAGE =
+  'https://zebralinkcard.com/og-image.png';
+
+const PRIVATE_PATH_PREFIXES = [
+  '/dashboard',
+  '/my-card',
+  '/auth',
+  '/reset-password',
+  '/settings',
+  '/admin',
+];
+
+function upsertMeta(
+  selector: string,
+  attribute: 'name' | 'property',
+  key: string,
+  content: string
+) {
+  let element = document.head.querySelector<HTMLMetaElement>(
+    selector
+  );
+
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+
+  element.setAttribute('content', content);
 }
 
-function setMetaTag(property: string, content: string, isName = false) {
-  const attr = isName ? 'name' : 'property';
-  let el = document.querySelector(`meta[${attr}="${property}"]`) as HTMLMetaElement | null;
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute(attr, property);
-    document.head.appendChild(el);
+function upsertCanonical(href: string) {
+  let link =
+    document.head.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]'
+    );
+
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
   }
-  el.setAttribute('content', content);
+
+  link.setAttribute('href', href);
 }
 
 export function usePageMeta({
   title,
   description,
-  ogTitle,
-  ogDescription,
-  ogImage = 'https://zebralinkcard.com/og-image.png',
+  ogImage = DEFAULT_IMAGE,
   ogUrl,
   ogType = 'website',
-}: PageMeta) {
+  canonical,
+  noIndex = false,
+}: PageMetaOptions) {
   useEffect(() => {
+    const pathname = window.location.pathname;
+
+    const isPrivatePath =
+      PRIVATE_PATH_PREFIXES.some((prefix) =>
+        pathname.startsWith(prefix)
+      );
+
+    const canonicalUrl =
+      canonical ||
+      ogUrl ||
+      `${window.location.origin}${pathname}`;
+
+    const robotsValue =
+      noIndex || isPrivatePath
+        ? 'noindex, nofollow, noarchive'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
     document.title = title;
 
-    setMetaTag('description', description, true);
+    upsertMeta(
+      'meta[name="description"]',
+      'name',
+      'description',
+      description
+    );
 
-    setMetaTag('og:title', ogTitle || title);
-    setMetaTag('og:description', ogDescription || description);
-    setMetaTag('og:image', ogImage);
-    setMetaTag('og:type', ogType);
-    setMetaTag('og:url', ogUrl || window.location.href);
+    upsertMeta(
+      'meta[name="robots"]',
+      'name',
+      'robots',
+      robotsValue
+    );
 
-    setMetaTag('twitter:title', ogTitle || title, true);
-    setMetaTag('twitter:description', ogDescription || description, true);
-    setMetaTag('twitter:image', ogImage, true);
+    upsertMeta(
+      'meta[name="googlebot"]',
+      'name',
+      'googlebot',
+      robotsValue
+    );
 
-    return () => {
-      document.title = 'ZebraLink Card - Premium Digital Business Cards for African Professionals';
-    };
-  }, [title, description, ogTitle, ogDescription, ogImage, ogUrl, ogType]);
+    upsertMeta(
+      'meta[property="og:title"]',
+      'property',
+      'og:title',
+      title
+    );
+
+    upsertMeta(
+      'meta[property="og:description"]',
+      'property',
+      'og:description',
+      description
+    );
+
+    upsertMeta(
+      'meta[property="og:type"]',
+      'property',
+      'og:type',
+      ogType
+    );
+
+    upsertMeta(
+      'meta[property="og:url"]',
+      'property',
+      'og:url',
+      canonicalUrl
+    );
+
+    upsertMeta(
+      'meta[property="og:image"]',
+      'property',
+      'og:image',
+      ogImage
+    );
+
+    upsertMeta(
+      'meta[name="twitter:card"]',
+      'name',
+      'twitter:card',
+      'summary_large_image'
+    );
+
+    upsertMeta(
+      'meta[name="twitter:title"]',
+      'name',
+      'twitter:title',
+      title
+    );
+
+    upsertMeta(
+      'meta[name="twitter:description"]',
+      'name',
+      'twitter:description',
+      description
+    );
+
+    upsertMeta(
+      'meta[name="twitter:image"]',
+      'name',
+      'twitter:image',
+      ogImage
+    );
+
+    upsertCanonical(canonicalUrl);
+  }, [
+    canonical,
+    description,
+    noIndex,
+    ogImage,
+    ogType,
+    ogUrl,
+    title,
+  ]);
 }

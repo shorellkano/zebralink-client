@@ -1,0 +1,30 @@
+# ZebraLink
+
+> ZebraLink is a digital and NFC business card platform built for African professionals, entrepreneurs, teams and companies.
+
+ZebraLink helps people and organisations create and manage digital business cards, share contact details by QR code or NFC tap, capture leads, manage multiple cards, and follow up through WhatsApp.
+
+## Core product facts
+
+- Free accounts can create up to 3 digital cards.
+- NFC Plan accounts can create up to 10 digital cards per account.
+- ZebraLink supports QR-code sharing and physical NFC business cards.
+- The Founders' NFC Card is currently priced at NGN 40,000 per physical card.
+- Buying multiple physical NFC cards does not multiply the 10-digital-card account allowance.
+- Corporate ordering is available for teams and companies.
+- ZebraLink is designed with African professionals and businesses in mind.
+
+## Important pages
+
+- Home: https://zebralinkcard.com/
+- Brands & companies: https://zebralinkcard.com/brands
+- About: https://zebralinkcard.com/about
+- Contact: https://zebralinkcard.com/contact
+- Press: https://zebralinkcard.com/press
+- Privacy: https://zebralinkcard.com/privacy
+- Terms: https://zebralinkcard.com/terms
+
+## Contact
+
+WhatsApp: +234 802 724 4825
+Website: https://zebralinkcard.com/
