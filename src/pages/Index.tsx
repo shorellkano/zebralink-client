@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePageMeta } from '@/hooks/use-page-meta';
 import { Button } from '@/components/ui/button';
-import { TallyFormModal } from '@/components/TallyFormModal';
+import { NfcOrderModal } from '@/components/NfcOrderModal';
 import {
   ArrowRight,
   Sparkles,
@@ -28,7 +28,7 @@ export default function Index() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
-  const [showTally, setShowTally] = useState(false);
+  const [showNfcOrder, setShowNfcOrder] = useState(false);
   const [showEventMode, setShowEventMode] =
     useState(false);
   const [showInstallModal, setShowInstallModal] =
@@ -568,10 +568,10 @@ export default function Index() {
               className="w-full"
               size="sm"
               onClick={() =>
-                setShowTally(true)
+                setShowNfcOrder(true)
               }
             >
-              Reserve Now
+              Order Your NFC Card
             </Button>
 
           </div>
@@ -631,11 +631,9 @@ export default function Index() {
 
       </main>
 
-      <TallyFormModal
-        open={showTally}
-        onClose={() =>
-          setShowTally(false)
-        }
+      <NfcOrderModal
+        open={showNfcOrder}
+        onClose={() => setShowNfcOrder(false)}
       />
 
       {showEventMode && (

@@ -32,7 +32,7 @@ import { SocialInput } from '@/components/SocialInput';
 import { ProfilePhotoUpload } from '@/components/ProfilePhotoUpload';
 import { CompanyLogoUpload } from '@/components/CompanyLogoUpload';
 import { LeadsTable } from '@/components/LeadsTable';
-import { TallyFormModal } from '@/components/TallyFormModal';
+import { NfcOrderModal } from '@/components/NfcOrderModal';
 import { normalizeLinkedinHandle, normalizeOptionalUrl, validateProfile, validatePhones } from '@/lib/validations';
 import zebraLinkLogo from '@/assets/zebralink-logo.png';
 
@@ -132,7 +132,7 @@ export default function Dashboard() {
   const isAdmin = !!import.meta.env.VITE_ADMIN_EMAIL && user?.email === import.meta.env.VITE_ADMIN_EMAIL;
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [profileFetchError, setProfileFetchError] = useState<string | null>(null);
-  const [showTally, setShowTally] = useState(false);
+  const [showNfcOrder, setShowNfcOrder] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -1145,7 +1145,7 @@ export default function Dashboard() {
                   <Sparkles className="w-6 h-6 text-primary" />
                   <div>
                     <h3 className="font-semibold text-foreground">
-                      Reserve Your Founders' Card
+                      Order Your Founders' NFC Card
                     </h3>
                     <div className="flex items-baseline gap-2 mt-1">
                       <p className="text-2xl font-bold text-primary">₦40,000</p>
@@ -1164,9 +1164,9 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
-              <Button variant="gold" className="w-full mt-4" size="lg" onClick={() => setShowTally(true)}>
+              <Button variant="gold" className="w-full mt-4" size="lg" onClick={() => setShowNfcOrder(true)}>
                 <Sparkles className="w-4 h-4 mr-2" />
-                Reserve Your Founders' Card
+                Order Your Founders' NFC Card
               </Button>
             </section>
 
@@ -1191,7 +1191,7 @@ export default function Dashboard() {
           <LeadsTable profileId={profile.id} />
         )}
       </div>
-      <TallyFormModal open={showTally} onClose={() => setShowTally(false)} />
+      <NfcOrderModal open={showNfcOrder} onClose={() => setShowNfcOrder(false)} />
     </div>
   );
 }
