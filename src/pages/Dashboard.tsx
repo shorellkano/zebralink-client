@@ -536,7 +536,7 @@ export default function Dashboard() {
       if (extSaveFailed) {
         toast({
           title: "Profile saved!",
-          description: "Your name, bio, and links were saved. Brand colors and visibility settings couldn't be saved yet â€” please try again in a moment.",
+          description: "Your name, bio, and links were saved. Brand colors and visibility settings couldn't be saved yet — please try again in a moment.",
           variant: "default",
         });
       } else {
@@ -1152,12 +1152,15 @@ export default function Dashboard() {
                       <span className="text-sm text-muted-foreground line-through">₦50,000</span>
                     </div>
                     <p className="text-xs text-primary/80 font-medium">Founders price - limited time</p>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Includes NFC access + up to 10 digital cards on your account.
+                    </p>
                   </div>
                 </div>
                 <div className="relative group">
                   <HelpCircle className="w-5 h-5 text-muted-foreground cursor-help" />
                   <div className="absolute right-0 top-8 w-64 bg-popover text-popover-foreground text-sm p-3 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-50 border border-border">
-                    Why NFC? Unlocks Auto-WhatsApp, Verified Badges & Team Analytics.
+                    Why NFC? Unlock up to 10 digital cards, plus Auto-WhatsApp, Verified Badges & Team Analytics.
                   </div>
                 </div>
               </div>
@@ -1214,7 +1217,7 @@ function AdminPanel() {
     } else if (typeof data === 'string' && data.startsWith('error')) {
       setStatus({ type: 'error', message: data });
     } else {
-      setStatus({ type: 'success', message: `Unlimited cards granted to ${email.trim()}` });
+      setStatus({ type: 'success', message: `NFC Plan activated for ${email.trim()}` });
       setEmail('');
     }
   };
@@ -1246,7 +1249,7 @@ function AdminPanel() {
         <div>
           <h2 className="text-lg font-semibold text-foreground mb-1">NFC Card Access</h2>
           <p className="text-sm text-muted-foreground">
-            When a customer purchases an NFC card, enter their email below and grant them unlimited digital cards.
+            When a customer purchases an NFC card, enter their email below to activate their NFC Plan and unlock up to 10 digital cards.
           </p>
         </div>
 
@@ -1270,7 +1273,7 @@ function AdminPanel() {
             data-testid="button-grant-access"
           >
             <Check className="w-4 h-4 mr-2" />
-            {isWorking ? 'Working...' : 'Grant Unlimited Access'}
+            {isWorking ? 'Working...' : 'Activate NFC Plan'}
           </Button>
           <Button
             variant="ghost"
@@ -1300,8 +1303,8 @@ function AdminPanel() {
         <ul className="text-sm text-muted-foreground space-y-1.5">
           <li>1. Customer pays for their NFC card (WhatsApp / bank transfer)</li>
           <li>2. You confirm payment and open this panel</li>
-          <li>3. Enter their email and click "Grant Unlimited Access"</li>
-          <li>4. They can immediately create unlimited digital cards</li>
+          <li>3. Enter their email and click "Activate NFC Plan"</li>
+          <li>4. Their account can immediately create up to 10 digital cards</li>
         </ul>
       </div>
     </div>
@@ -1372,3 +1375,4 @@ function PrivacyToggle({
     </button>
   );
 }
+

@@ -491,7 +491,7 @@ export default function Index() {
               {
                 icon: CreditCard,
                 label: '3 Cards Free',
-                desc: 'Many brands',
+                desc: 'Up to 3 digital cards',
               },
             ].map(
               ({
@@ -551,12 +551,16 @@ export default function Index() {
               Founders price - limited time
             </p>
 
-            <p className="text-xs text-muted-foreground mb-3">
+            <p className="text-xs text-muted-foreground mb-1">
               Physical NFC tap card · QR code ·
               Lead capture · Verified badge ·{' '}
               <strong className="text-primary">
                 Event Mode
               </strong>
+            </p>
+
+            <p className="text-xs text-muted-foreground mb-3">
+              Includes NFC access + up to 10 digital cards on your account.
             </p>
 
             <Button
@@ -767,12 +771,17 @@ export default function Index() {
 
             <div className="bg-primary/8 border-t border-primary/20 px-5 py-3 flex items-center justify-between">
 
-              <p className="text-xs text-foreground font-medium">
-                Included with your{' '}
-                <span className="text-primary font-bold">
-                  Founders' NFC Card
-                </span>
-              </p>
+              <div>
+                <p className="text-xs text-foreground font-medium">
+                  Included with your{' '}
+                  <span className="text-primary font-bold">
+                    Founders' NFC Card
+                  </span>
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  NFC access + up to 10 digital cards on your account
+                </p>
+              </div>
 
               <button
                 onClick={() => {
