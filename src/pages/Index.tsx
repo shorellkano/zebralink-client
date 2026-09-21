@@ -539,11 +539,11 @@ export default function Index() {
             <div className="flex items-baseline justify-center gap-2 mb-1">
 
               <p className="text-2xl font-bold text-primary">
-                â‚¦40,000
+                ₦40,000
               </p>
 
               <span className="text-xs text-muted-foreground line-through">
-                â‚¦50,000
+                ₦50,000
               </span>
 
             </div>
@@ -553,8 +553,8 @@ export default function Index() {
             </p>
 
             <p className="text-xs text-muted-foreground mb-1">
-              Physical NFC tap card Â· QR code Â·
-              Lead capture Â· Verified badge Â·{' '}
+              Physical NFC tap card · QR code ·
+              Lead capture · Verified badge ·{' '}
               <strong className="text-primary">
                 Event Mode
               </strong>
@@ -608,7 +608,7 @@ export default function Index() {
             </div>
 
             <p className="text-xs text-muted-foreground mb-4">
-              From â‚¦20,000/card - minimum 5
+              From ₦20,000/card - minimum 5
               units. Custom brand design, lead
               capture and NFC included.
             </p>
