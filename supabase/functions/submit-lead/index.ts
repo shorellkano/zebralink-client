@@ -53,7 +53,7 @@ function isValidEmail(value: string) {
 }
 
 function isValidPhone(value: string) {
-  if (!/^[0-9+\s()\-]{7,30}$/.test(value)) {
+ if (!/^[0-9+\s()-]{7,30}$/.test(value)) {
     return false;
   }
 

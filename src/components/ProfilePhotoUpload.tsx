@@ -108,12 +108,22 @@ export function ProfilePhotoUpload({
       onPhotoChange(dataUrl);
       toast({ title: 'Photo uploaded', description: 'Your profile photo has been updated' });
 
-    } catch (error: any) {
-      console.error('Upload error:', error);
-      toast({ title: 'Upload failed', description: error.message, variant: 'destructive' });
-    } finally {
-      setIsUploading(false);
-    }
+    } catch (error: unknown) {
+  const message =
+    error instanceof Error
+      ? error.message
+      : String(error);
+
+  console.error('Upload error:', error);
+
+  toast({
+    title: 'Upload failed',
+    description: message,
+    variant: 'destructive',
+  });
+} finally {
+  setIsUploading(false);
+}
   };
 
   return (

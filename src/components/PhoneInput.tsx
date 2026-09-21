@@ -28,7 +28,10 @@ const phoneLabels = [
 
 interface PhoneInputProps {
   phone: PhoneNumber;
-  onChange: (field: keyof PhoneNumber, value: any) => void;
+onChange: (
+  field: keyof PhoneNumber,
+  value: PhoneNumber[keyof PhoneNumber]
+) => void;
   onRemove: () => void;
 }
 

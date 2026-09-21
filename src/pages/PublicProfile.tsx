@@ -268,7 +268,7 @@ export default function PublicProfile() {
     }
 
     const phoneDigits = phone.replace(/\D/g, "");
-    if (!/^[0-9+\s()\-]{7,30}$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+    if (!/^[0-9+\s()-]{7,30}$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
       toast({
         title: "Validation error",
         description: "Please enter a valid phone number",
@@ -312,7 +312,7 @@ export default function PublicProfile() {
         setShowShareForm(false);
         setShareSuccess(false);
       }, 3000);
-    } catch (error: any) {
+   } catch (error: unknown) {
       toast({
         title: "Error",
         description: "Failed to share contact. Please try again.",

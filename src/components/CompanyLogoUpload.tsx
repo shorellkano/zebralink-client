@@ -71,11 +71,20 @@ export function CompanyLogoUpload({ logoUrl, onLogoChange, profileId }: CompanyL
       if (!dataUrl) throw new Error('Failed to process image');
       onLogoChange(dataUrl);
       toast({ title: 'Logo uploaded', description: 'Your company logo has been updated' });
-    } catch (error: any) {
-      toast({ title: 'Upload failed', description: error.message, variant: 'destructive' });
-    } finally {
-      setIsUploading(false);
-    }
+    } catch (error: unknown) {
+  const message =
+    error instanceof Error
+      ? error.message
+      : String(error);
+
+  toast({
+    title: 'Upload failed',
+    description: message,
+    variant: 'destructive',
+  });
+} finally {
+  setIsUploading(false);
+}
   };
 
   return (

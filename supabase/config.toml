@@ -2,3 +2,5 @@ project_id = "zebralinkcard"
 
 [functions.submit-lead]
 verify_jwt = false
+[functions.admin-set-nfc-purchased]
+verify_jwt = false

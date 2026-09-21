@@ -50,7 +50,7 @@ export const profileSchema = z.object({
 export const socialHandleSchema = z
   .string()
   .max(100, 'Handle too long')
-  .regex(/^[a-zA-Z0-9._/\-]*$/, 'Invalid characters in handle')
+ .regex(/^[a-zA-Z0-9._/-]*$/, 'Invalid characters in handle')
   .or(z.literal(''));
 
 export function normalizeLinkedinHandle(input: string): string {
@@ -122,8 +122,9 @@ export const signupSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
-export function validateProfile(data: Record<string, any>): string | null {
-  // Validate basic fields
+export function validateProfile(
+  data: Record<string, unknown>
+): string | null {  // Validate basic fields
   const basic = profileSchema.safeParse({
     name: data.name || null,
     title: data.title || null,
@@ -153,8 +154,9 @@ export function validateProfile(data: Record<string, any>): string | null {
   return null;
 }
 
-export function validatePhones(phones: any[]): string | null {
-  for (let i = 0; i < phones.length; i++) {
+export function validatePhones(
+  phones: Array<z.input<typeof phoneSchema>>
+): string | null {  for (let i = 0; i < phones.length; i++) {
     if (!phones[i].number?.trim()) continue;
     const result = phoneSchema.safeParse(phones[i]);
     if (!result.success) {

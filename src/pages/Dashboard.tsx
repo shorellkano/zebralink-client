@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -81,6 +82,7 @@ interface Profile {
   telegram_public: boolean;
   threads_public: boolean;
   profile_photo_public: boolean;
+  created_at: string | null;
 }
 
 interface PhoneNumber {
@@ -119,6 +121,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const editProfileId = searchParams.get('profileId');
+  const isNewCard = searchParams.get('newCard') === 'true';
   const initialTab = searchParams.get('tab');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [phoneNumbers, setPhoneNumbers] = useState<PhoneNumber[]>([]);
@@ -145,8 +148,85 @@ export default function Dashboard() {
 
   const fetchProfile = async () => {
     try {
-      let query = supabase.from('profiles').select('*').eq('user_id', user!.id);
-      if (editProfileId) query = query.eq('id', editProfileId);
+      if (!user) return;
+
+      const makeDraftProfile = (): Profile => {
+        const baseUsername = (
+          user.user_metadata?.username ||
+          user.email?.split('@')[0] ||
+          'user'
+        )
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, '') || 'user';
+
+        return {
+          ...defaultProfile,
+          id: '',
+          username: `${baseUsername}-${Date.now().toString(36)}`,
+          profile_label: null,
+          brand_primary: '#F5C518',
+          brand_accent: '#0A0F2C',
+          is_primary: false,
+          name: null,
+          title: null,
+          company: null,
+          bio: null,
+          email: user.email ?? '',
+          website: null,
+          youtube_video_url: null,
+          instagram: null,
+          twitter: null,
+          linkedin: null,
+          facebook: null,
+          snapchat: null,
+          tiktok: null,
+          youtube: null,
+          telegram: null,
+          threads: null,
+          profile_photo_url: null,
+          company_logo_url: null,
+          is_active: true,
+          lead_capture_enabled: true,
+          event_mode_enabled: false,
+          event_name: null,
+          name_public: true,
+          title_public: true,
+          company_public: true,
+          bio_public: true,
+          email_public: true,
+          website_public: true,
+          youtube_video_url_public: true,
+          instagram_public: true,
+          twitter_public: true,
+          linkedin_public: true,
+          facebook_public: true,
+          snapchat_public: true,
+          tiktok_public: true,
+          youtube_public: true,
+          telegram_public: true,
+          threads_public: true,
+          profile_photo_public: true,
+          created_at: null,
+        } as Profile;
+      };
+
+      // New-card mode is local only. No row is created until Save Profile.
+      if (isNewCard) {
+        setProfile(makeDraftProfile());
+        setPhoneNumbers([]);
+        setProfileLoaded(true);
+        setActiveTab('profile');
+        return;
+      }
+
+      let query = supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', user.id);
+
+      if (editProfileId) {
+        query = query.eq('id', editProfileId);
+      }
 
       const { data: rawRows, error } = await query;
 
@@ -161,52 +241,37 @@ export default function Dashboard() {
       rows = rows.sort((a, b) => {
         if (a.is_primary && !b.is_primary) return -1;
         if (!a.is_primary && b.is_primary) return 1;
-        const aDate = a.created_at ? new Date(a.created_at).getTime() : 0;
-        const bDate = b.created_at ? new Date(b.created_at).getTime() : 0;
+
+        const aDate = a.created_at
+          ? new Date(a.created_at).getTime()
+          : 0;
+        const bDate = b.created_at
+          ? new Date(b.created_at).getTime()
+          : 0;
+
         return aDate - bDate;
       });
 
       if (rows.length > 0) {
         setProfile(rows[0]);
         setProfileLoaded(true);
-      } else if (editProfileId) {
-        navigate('/dashboard');
-      } else {
-        const baseUsername = (user!.user_metadata?.username || user!.email?.split('@')[0] || 'user')
-          .toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'user';
-
-        const tryUsername = `${baseUsername}-${Date.now().toString(36)}`;
-        const { data: newProfile, error: createError } = await supabase
-          .from('profiles')
-          .insert({ user_id: user!.id, username: tryUsername, email: user!.email ?? '' })
-          .select()
-          .single();
-
-        if (!createError && newProfile) {
-          setProfile(newProfile as Profile);
-          setProfileLoaded(true);
-          setActiveTab('profile');
-        } else if (createError?.code === '23505' || createError?.code === 'PGRST116') {
-          const { data: retryRows } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('user_id', user!.id);
-          const retryList = (retryRows ?? []) as Profile[];
-          if (retryList.length > 0) {
-            setProfile(retryList[0]);
-            setProfileLoaded(true);
-          } else {
-            setProfileFetchError(`Could not load or create profile. Code: ${createError?.code}. Please sign out and back in.`);
-          }
-        } else {
-          const msg = `INSERT failed: ${createError?.message} (code: ${createError?.code})`;
-          console.error('Error creating profile:', msg);
-          setProfileFetchError(msg);
-          return;
-        }
+        return;
       }
-    } catch (err: any) {
-      const msg = `Unexpected: ${err?.message || String(err)}`;
+
+      if (editProfileId) {
+        navigate('/dashboard');
+        return;
+      }
+
+      // First-time user: prepare a local draft rather than creating a blank row.
+      setProfile(makeDraftProfile());
+      setPhoneNumbers([]);
+      setProfileLoaded(true);
+      setActiveTab('profile');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      const msg = `Unexpected: ${message}`;
+
       console.error('Unexpected error in fetchProfile:', err);
       setProfileFetchError(msg);
     }
@@ -234,11 +299,14 @@ export default function Dashboard() {
     }
   }, [profile?.id]);
 
-  const updateProfile = (field: keyof Profile, value: any) => {
-    if (profile) {
-      setProfile({ ...profile, [field]: value });
-    }
-  };
+ function updateProfile<K extends keyof Profile>(
+  field: K,
+  value: Profile[K]
+) {
+  if (profile) {
+    setProfile({ ...profile, [field]: value });
+  }
+}
 
   const addPhoneNumber = () => {
     setPhoneNumbers([
@@ -251,20 +319,35 @@ export default function Dashboard() {
     setPhoneNumbers(phoneNumbers.filter((_, i) => i !== index));
   };
 
-  const updatePhoneNumber = (index: number, field: keyof PhoneNumber, value: any) => {
-    const updated = [...phoneNumbers];
-    updated[index] = { ...updated[index], [field]: value };
-    setPhoneNumbers(updated);
-  };
+  function updatePhoneNumber<K extends keyof PhoneNumber>(
+  index: number,
+  field: K,
+  value: PhoneNumber[K]
+) {
+  const updated = [...phoneNumbers];
+  updated[index] = { ...updated[index], [field]: value };
+  setPhoneNumbers(updated);
+}
 
   const handleSave = async () => {
     if (!profile) return;
+
+    const creatingNewCard = !profile.id;
 
     const normalizedProfile: Profile = {
       ...profile,
       website: normalizeOptionalUrl(profile.website),
       youtube_video_url: normalizeOptionalUrl(profile.youtube_video_url),
     };
+
+    if (creatingNewCard && !normalizedProfile.name?.trim()) {
+      toast({
+        title: 'Add your name first',
+        description: 'Enter at least your name before creating this card.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
     // Validate before saving
     const profileError = validateProfile(normalizedProfile);
@@ -288,13 +371,27 @@ export default function Dashboard() {
       toast({ title: "Validation error", description: "Username may only contain lowercase letters, numbers, and hyphens.", variant: "destructive" });
       return;
     }
-    // Check uniqueness (exclude current profile)
-    const { data: taken } = await supabase
+    // Check username uniqueness. For a new card there is no current ID to exclude.
+    let usernameQuery = supabase
       .from('profiles')
       .select('id')
-      .eq('username', uname)
-      .neq('id', normalizedProfile.id)
-      .maybeSingle();
+      .eq('username', uname);
+
+    if (!creatingNewCard) {
+      usernameQuery = usernameQuery.neq('id', normalizedProfile.id);
+    }
+
+    const { data: taken, error: usernameCheckError } = await usernameQuery.maybeSingle();
+
+    if (usernameCheckError) {
+      toast({
+        title: 'Could not check username',
+        description: usernameCheckError.message,
+        variant: 'destructive',
+      });
+      return;
+    }
+
     if (taken) {
       toast({ title: "Username taken", description: `"${uname}" is already in use. Please choose a different username.`, variant: "destructive" });
       return;
@@ -354,33 +451,60 @@ export default function Dashboard() {
         profile_photo_public: normalizedProfile.profile_photo_public,
       };
 
-      const { error: coreError } = await supabase
-        .from('profiles')
-        .update(corePayload)
-        .eq('id', normalizedProfile.id);
+      let savedProfile: Profile;
+      let savedProfileId: string;
 
-      if (coreError) throw coreError;
+      if (creatingNewCard) {
+        const { data: createdProfile, error: createError } = await supabase
+          .from('profiles')
+          .insert({
+            user_id: user!.id,
+            ...corePayload,
+          })
+          .select('*')
+          .single();
 
-      // Extended save — if schema cache is stale this may fail; core data is already saved
+        if (createError) throw createError;
+        if (!createdProfile) {
+          throw new Error('Card could not be created.');
+        }
+
+        savedProfile = createdProfile as Profile;
+        savedProfileId = savedProfile.id;
+      } else {
+        const { error: coreError } = await supabase
+          .from('profiles')
+          .update(corePayload)
+          .eq('id', normalizedProfile.id);
+
+        if (coreError) throw coreError;
+
+        savedProfile = normalizedProfile;
+        savedProfileId = normalizedProfile.id;
+      }
+
+      // Save extended fields after the card has a real database ID.
       const { error: extError } = await supabase
         .from('profiles')
         .update(extendedPayload)
-        .eq('id', normalizedProfile.id);
+        .eq('id', savedProfileId);
 
       if (extError && extError.code !== 'PGRST204') throw extError;
       const extSaveFailed = extError?.code === 'PGRST204';
 
-      // Delete existing phone numbers and re-insert
-      await supabase
+      // Replace this card's saved phone numbers with the current editor values.
+      const { error: deletePhonesError } = await supabase
         .from('phone_numbers')
         .delete()
-        .eq('profile_id', profile.id);
+        .eq('profile_id', savedProfileId);
+
+      if (deletePhonesError) throw deletePhonesError;
 
       if (phoneNumbers.length > 0) {
         const phonesToInsert = phoneNumbers
-          .filter(p => p.number.trim())
-          .map(p => ({
-            profile_id: profile.id,
+          .filter((p) => p.number.trim())
+          .map((p) => ({
+            profile_id: savedProfileId,
             country_code: p.country_code,
             number: p.number,
             label: p.label,
@@ -388,20 +512,31 @@ export default function Dashboard() {
           }));
 
         if (phonesToInsert.length > 0) {
-          const { error: phoneError } = await supabase
+          const { error: phoneInsertError } = await supabase
             .from('phone_numbers')
             .insert(phonesToInsert);
 
-          if (phoneError) throw phoneError;
+          if (phoneInsertError) throw phoneInsertError;
         }
       }
 
-      setProfile(normalizedProfile);
+      const finalProfile = {
+        ...savedProfile,
+        ...extendedPayload,
+      } as Profile;
+
+      setProfile(finalProfile);
+
+      if (creatingNewCard) {
+        navigate(`/dashboard?profileId=${savedProfileId}&tab=profile`, {
+          replace: true,
+        });
+      }
 
       if (extSaveFailed) {
         toast({
           title: "Profile saved!",
-          description: "Your name, bio, and links were saved. Brand colors and visibility settings couldn't be saved yet — please try again in a moment.",
+          description: "Your name, bio, and links were saved. Brand colors and visibility settings couldn't be saved yet â€” please try again in a moment.",
           variant: "default",
         });
       } else {
@@ -414,17 +549,21 @@ export default function Dashboard() {
       // Switch to the card view so user sees their QR immediately
       setActiveTab('card');
       
-    } catch (error: any) {
-      toast({
-        title: "Error saving profile",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setIsSaving(false);
-    }
-  };
+    } catch (error: unknown) {
+  const message =
+    error instanceof Error
+      ? error.message
+      : String(error);
 
+  toast({
+    title: "Error saving profile",
+    description: message,
+    variant: "destructive"
+  }); 
+} finally {
+  setIsSaving(false);
+}
+};
   const handleSignOut = async () => {
     await signOut();
     navigate('/auth');
@@ -487,6 +626,7 @@ export default function Dashboard() {
               variant="ghost"
               size="sm"
               onClick={() => navigate(`/${profile.username}`)}
+              disabled={!profile.id}
             >
               <ExternalLink className="w-4 h-4 mr-2" />
               Preview
@@ -592,7 +732,9 @@ export default function Dashboard() {
                   if (navigator.share) {
                     try {
                       await navigator.share({ title: profile.name || 'My ZebraLink Card', text: 'Check out my digital business card', url });
-                    } catch {}
+                   } catch {
+  // User cancelled the native share dialog.
+}
                   } else {
                     await navigator.clipboard.writeText(url);
                     toast({ title: 'Link copied!', description: 'Your profile link has been copied.' });
@@ -638,22 +780,40 @@ export default function Dashboard() {
         {activeTab === 'profile' ? (
           <div className="max-w-2xl mx-auto space-y-8 animate-fade-in">
             {/* Profile Photo */}
-            <ProfilePhotoUpload
-              photoUrl={profile.profile_photo_url}
-              onPhotoChange={(url) => updateProfile('profile_photo_url', url)}
-              isPublic={profile.profile_photo_public}
-              onPublicChange={(val) => updateProfile('profile_photo_public', val)}
-              profileId={profile.id}
-            />
-
-            {/* Company Logo */}
-            <section className="bg-card rounded-xl p-6 border border-border">
-              <CompanyLogoUpload
-                logoUrl={profile.company_logo_url}
-                onLogoChange={(url) => updateProfile('company_logo_url', url)}
+            {profile.id ? (
+              <ProfilePhotoUpload
+                photoUrl={profile.profile_photo_url}
+                onPhotoChange={(url) => updateProfile('profile_photo_url', url)}
+                isPublic={profile.profile_photo_public}
+                onPublicChange={(val) => updateProfile('profile_photo_public', val)}
                 profileId={profile.id}
               />
-            </section>
+            ) : (
+              <section className="bg-card rounded-xl p-6 border border-border">
+                <p className="text-sm font-medium">Profile photo</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Save your new card once to enable photo uploads.
+                </p>
+              </section>
+            )}
+
+            {/* Company Logo */}
+            {profile.id ? (
+              <section className="bg-card rounded-xl p-6 border border-border">
+                <CompanyLogoUpload
+                  logoUrl={profile.company_logo_url}
+                  onLogoChange={(url) => updateProfile('company_logo_url', url)}
+                  profileId={profile.id}
+                />
+              </section>
+            ) : (
+              <section className="bg-card rounded-xl p-6 border border-border">
+                <p className="text-sm font-medium">Company logo</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Save your new card once to enable logo uploads.
+                </p>
+              </section>
+            )}
 
             {/* Card Identity */}
             <section className="space-y-4 bg-card rounded-xl p-6 border border-border">
@@ -1042,9 +1202,11 @@ function AdminPanel() {
     if (!email.trim()) return;
     setIsWorking(true);
     setStatus(null);
-    const { data, error } = await supabase.rpc('admin_set_nfc_purchased', {
-      p_email: email.trim().toLowerCase(),
-      p_value: true,
+    const { data, error } = await supabase.functions.invoke('admin-set-nfc-purchased', {
+      body: {
+        email: email.trim().toLowerCase(),
+        value: true,
+      },
     });
     setIsWorking(false);
     if (error) {
@@ -1061,9 +1223,11 @@ function AdminPanel() {
     if (!email.trim()) return;
     setIsWorking(true);
     setStatus(null);
-    const { data, error } = await supabase.rpc('admin_set_nfc_purchased', {
-      p_email: email.trim().toLowerCase(),
-      p_value: false,
+    const { data, error } = await supabase.functions.invoke('admin-set-nfc-purchased', {
+      body: {
+        email: email.trim().toLowerCase(),
+        value: false,
+      },
     });
     setIsWorking(false);
     if (error) {
