@@ -44,7 +44,7 @@ export default function Index() {
 
   usePageMeta({
     title:
-      'ZebraLink | Digital & NFC Business Cards for Africa',
+      'ZebraLink | Digital & NFC Business Cards',
     description:
       'Create digital and NFC business cards with ZebraLink. Share by QR or NFC tap, capture leads, manage multiple cards and follow up on WhatsApp - built for African professionals and businesses.',
     ogUrl: 'https://zebralinkcard.com/',
@@ -144,17 +144,16 @@ export default function Index() {
           </div>
 
           <h1 className="text-5xl md:text-7xl font-extrabold text-foreground mb-4 leading-[0.95] tracking-tight">
-            Your Network
+            Digital & NFC
             <br />
             <span className="text-gradient-gold">
-              Is Your Net Worth
+              Business Cards for Africa
             </span>
           </h1>
 
           <p className="text-base md:text-lg text-muted-foreground mb-10 max-w-lg mx-auto leading-relaxed">
-            The digital business card built for
-            Africa. Share your identity via QR or
-            NFC - no app needed.
+            Create, share and manage digital business cards with QR and NFC,
+            capture leads and follow up through WhatsApp.
           </p>
 
           {user ? (
@@ -358,7 +357,7 @@ export default function Index() {
                           <span>
                             Tap the{' '}
                             <strong className="text-foreground">
-                              3 dots ⋮
+                              3 dots â‹®
                             </strong>{' '}
                             menu at the top-right of
                             Chrome
@@ -540,11 +539,11 @@ export default function Index() {
             <div className="flex items-baseline justify-center gap-2 mb-1">
 
               <p className="text-2xl font-bold text-primary">
-                ₦40,000
+                â‚¦40,000
               </p>
 
               <span className="text-xs text-muted-foreground line-through">
-                ₦50,000
+                â‚¦50,000
               </span>
 
             </div>
@@ -554,8 +553,8 @@ export default function Index() {
             </p>
 
             <p className="text-xs text-muted-foreground mb-1">
-              Physical NFC tap card · QR code ·
-              Lead capture · Verified badge ·{' '}
+              Physical NFC tap card Â· QR code Â·
+              Lead capture Â· Verified badge Â·{' '}
               <strong className="text-primary">
                 Event Mode
               </strong>
@@ -609,7 +608,7 @@ export default function Index() {
             </div>
 
             <p className="text-xs text-muted-foreground mb-4">
-              From ₦20,000/card - minimum 5
+              From â‚¦20,000/card - minimum 5
               units. Custom brand design, lead
               capture and NFC included.
             </p>
