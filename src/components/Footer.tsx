@@ -16,6 +16,7 @@ export function Footer() {
                 alt="ZebraLink"
                 className="w-7 h-7"
               />
+
               <span className="font-bold text-sm text-foreground">
                 ZebraLink
               </span>
@@ -85,6 +86,20 @@ export function Footer() {
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 NFC Business Card Nigeria
+              </Link>
+
+              <Link
+                to="/business-card-lead-capture"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Business Card Lead Capture
+              </Link>
+
+              <Link
+                to="/paper-business-card-alternative"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Paper Business Card Alternative
               </Link>
 
               <Link

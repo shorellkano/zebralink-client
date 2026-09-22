@@ -8,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 
 import Index from "./pages/Index";
 import BusinessCardLeadCapture from "./pages/BusinessCardLeadCapture";
+import PaperBusinessCardAlternative from "./pages/PaperBusinessCardAlternative";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import MyCard from "./pages/MyCard";
@@ -33,35 +34,46 @@ const App = () => (
 
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/my-card" element={<MyCard />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/brands" element={<Brands />} />
-            <Route path="/press" element={<Press />} />
-            <Route path="/demo" element={<Demo />} />
+  <Route path="/" element={<Index />} />
+  <Route path="/auth" element={<Auth />} />
+  <Route path="/dashboard" element={<Dashboard />} />
+  <Route path="/my-card" element={<MyCard />} />
+  <Route path="/about" element={<About />} />
+  <Route path="/contact" element={<Contact />} />
+  <Route path="/privacy" element={<Privacy />} />
+  <Route path="/terms" element={<Terms />} />
+  <Route path="/brands" element={<Brands />} />
+  <Route path="/press" element={<Press />} />
+  <Route path="/demo" element={<Demo />} />
 
-            <Route
-              path="/digital-business-card-nigeria"
-              element={<DigitalBusinessCardNigeria />}
-            />
-            <Route
-            path="/nfc-business-card-nigeria"
-            element={<NfcBusinessCardNigeria />}
-            
-            /><Route
-            path="/business-card-lead-capture"
-            element={<BusinessCardLeadCapture />}
-/>
-            <Route path="/:username" element={<PublicProfile />} />
+  <Route
+    path="/digital-business-card-nigeria"
+    element={<DigitalBusinessCardNigeria />}
+  />
 
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+  <Route
+    path="/nfc-business-card-nigeria"
+    element={<NfcBusinessCardNigeria />}
+  />
+
+  <Route
+    path="/business-card-lead-capture"
+    element={<BusinessCardLeadCapture />}
+  />
+
+  <Route
+    path="/paper-business-card-alternative"
+    element={<PaperBusinessCardAlternative />}
+  />
+
+  <Route
+    path="/:username"
+    element={<PublicProfile />}
+  />
+
+  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+  <Route path="*" element={<NotFound />} />
+</Routes>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>
