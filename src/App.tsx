@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 import Index from "./pages/Index";
+import BusinessCardLeadCapture from "./pages/BusinessCardLeadCapture";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import MyCard from "./pages/MyCard";
@@ -49,8 +50,12 @@ const App = () => (
               element={<DigitalBusinessCardNigeria />}
             />
             <Route
-             path="/nfc-business-card-nigeria"
-             element={<NfcBusinessCardNigeria />}
+            path="/nfc-business-card-nigeria"
+            element={<NfcBusinessCardNigeria />}
+            
+            /><Route
+            path="/business-card-lead-capture"
+            element={<BusinessCardLeadCapture />}
 />
             <Route path="/:username" element={<PublicProfile />} />
 
