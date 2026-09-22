@@ -1,4 +1,5 @@
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "@/components/ui/toaster"; 
+import NfcBusinessCardNigeria from "./pages/NfcBusinessCardNigeria";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -47,7 +48,10 @@ const App = () => (
               path="/digital-business-card-nigeria"
               element={<DigitalBusinessCardNigeria />}
             />
-
+            <Route
+             path="/nfc-business-card-nigeria"
+             element={<NfcBusinessCardNigeria />}
+/>
             <Route path="/:username" element={<PublicProfile />} />
 
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

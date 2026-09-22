@@ -7,7 +7,7 @@ ZebraLink helps people and organisations create and manage digital business card
 ZebraLink is designed as a modern alternative or companion to standard paper business cards. It helps professionals move beyond simply handing over contact details by making it easier to capture leads and continue conversations after networking.
 
 ## Core product facts
-
+- ZebraLink offers physical NFC business cards that open a digital profile through a contactless tap.
 - Free accounts can create up to 3 digital cards.
 - NFC Plan accounts can create up to 10 digital cards per account.
 - ZebraLink supports QR-code sharing and physical NFC business cards.
@@ -31,7 +31,7 @@ ZebraLink is designed as a modern alternative or companion to standard paper bus
 - Corporate smart cards for brands and teams.
 
 ## Important pages
-
+- NFC Business Card Nigeria: https://zebralinkcard.com/nfc-business-card-nigeria
 - Home: https://zebralinkcard.com/
 - Digital Business Card Nigeria: https://zebralinkcard.com/digital-business-card-nigeria
 - Brands & companies: https://zebralinkcard.com/brands
