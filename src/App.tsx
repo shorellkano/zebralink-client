@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -14,8 +15,9 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Brands from "./pages/Brands";
 import Press from "./pages/Press";
-import PublicProfile from "./pages/PublicProfile";
 import Demo from "./pages/Demo";
+import DigitalBusinessCardNigeria from "./pages/DigitalBusinessCardNigeria";
+import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +28,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
@@ -39,7 +42,14 @@ const App = () => (
             <Route path="/brands" element={<Brands />} />
             <Route path="/press" element={<Press />} />
             <Route path="/demo" element={<Demo />} />
+
+            <Route
+              path="/digital-business-card-nigeria"
+              element={<DigitalBusinessCardNigeria />}
+            />
+
             <Route path="/:username" element={<PublicProfile />} />
+
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
