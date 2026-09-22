@@ -46,7 +46,7 @@ export default function Index() {
     title:
       'ZebraLink | Digital & NFC Business Cards',
     description:
-      'Create digital and NFC business cards with ZebraLink. Share by QR or NFC tap, capture leads, manage multiple cards and follow up on WhatsApp - built for African professionals and businesses.',
+      'Create digital and NFC business cards for African professionals and teams. Share by QR or NFC, capture leads, and follow up instantly on WhatsApp.',
     ogUrl: 'https://zebralinkcard.com/',
   });
 
@@ -357,7 +357,7 @@ export default function Index() {
                           <span>
                             Tap the{' '}
                             <strong className="text-foreground">
-                              3 dots â‹®
+                              3 dots ⋮
                             </strong>{' '}
                             menu at the top-right of
                             Chrome
