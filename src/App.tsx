@@ -9,6 +9,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import BusinessCardLeadCapture from "./pages/BusinessCardLeadCapture";
 import PaperBusinessCardAlternative from "./pages/PaperBusinessCardAlternative";
+import NfcVsQrGuide from "./pages/NfcVsQrGuide";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import MyCard from "./pages/MyCard";
@@ -69,6 +70,10 @@ const App = () => (
 <Route
   path="/guides/what-is-a-digital-business-card"
   element={<DigitalBusinessCardGuide />}
+/>
+<Route
+  path="/guides/nfc-business-card-vs-qr-code"
+  element={<NfcVsQrGuide />}
 />
   <Route
     path="/:username"

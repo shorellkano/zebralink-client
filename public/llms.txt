@@ -31,6 +31,7 @@ ZebraLink is designed as a modern alternative or companion to standard paper bus
 - Corporate smart cards for brands and teams.
 
 ## Important pages
+- Guide - NFC Business Card vs QR Code: https://zebralinkcard.com/guides/nfc-business-card-vs-qr-code
 - Guide - What Is a Digital Business Card?: https://zebralinkcard.com/guides/what-is-a-digital-business-card
 - Paper Business Card Alternative: https://zebralinkcard.com/paper-business-card-alternative
 - Business Card Lead Capture: https://zebralinkcard.com/business-card-lead-capture

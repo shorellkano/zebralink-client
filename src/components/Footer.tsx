@@ -82,6 +82,13 @@ export function Footer() {
               </Link>
 
               <Link
+                to="/guides/nfc-business-card-vs-qr-code"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                NFC Business Card vs QR Code
+              </Link>
+
+              <Link
                 to="/digital-business-card-nigeria"
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
