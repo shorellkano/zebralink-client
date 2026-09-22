@@ -75,6 +75,13 @@ export function Footer() {
 
             <nav className="flex flex-col gap-2.5">
               <Link
+                to="/guides/what-is-a-digital-business-card"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                What Is a Digital Business Card?
+              </Link>
+
+              <Link
                 to="/digital-business-card-nigeria"
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >

@@ -20,6 +20,7 @@ import Brands from "./pages/Brands";
 import Press from "./pages/Press";
 import Demo from "./pages/Demo";
 import DigitalBusinessCardNigeria from "./pages/DigitalBusinessCardNigeria";
+import DigitalBusinessCardGuide from "./pages/DigitalBusinessCardGuide";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
 
@@ -65,7 +66,10 @@ const App = () => (
     path="/paper-business-card-alternative"
     element={<PaperBusinessCardAlternative />}
   />
-
+<Route
+  path="/guides/what-is-a-digital-business-card"
+  element={<DigitalBusinessCardGuide />}
+/>
   <Route
     path="/:username"
     element={<PublicProfile />}
