@@ -64,28 +64,6 @@ const schemaGraph = {
         'Corporate business card ordering',
       ],
     },
-    {
-      '@type': 'Product',
-      '@id':
-        'https://zebralinkcard.com/#founders-nfc-card',
-      name: "ZebraLink Founders' NFC Card",
-      url: 'https://zebralinkcard.com/',
-      image:
-        'https://zebralinkcard.com/og-image.png',
-      description:
-        'A physical ZebraLink NFC business card that unlocks NFC access and up to 10 digital cards on the account.',
-      category: 'NFC business card',
-      brand: {
-        '@type': 'Brand',
-        name: 'ZebraLink',
-      },
-      offers: {
-        '@type': 'Offer',
-        url: 'https://zebralinkcard.com/',
-        priceCurrency: 'NGN',
-        price: '40000',
-      },
-    },
   ],
 };
 
