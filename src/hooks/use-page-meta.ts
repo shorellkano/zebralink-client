@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 type PageMetaOptions = {
   title: string;
@@ -12,6 +12,9 @@ type PageMetaOptions = {
 
 const DEFAULT_IMAGE =
   'https://zebralinkcard.com/og-image.png';
+
+const SITE_ORIGIN =
+  'https://zebralinkcard.com';
 
 const PRIVATE_PATH_PREFIXES = [
   '/dashboard',
@@ -28,9 +31,10 @@ function upsertMeta(
   key: string,
   content: string
 ) {
-  let element = document.head.querySelector<HTMLMetaElement>(
-    selector
-  );
+  let element =
+    document.head.querySelector<HTMLMetaElement>(
+      selector
+    );
 
   if (!element) {
     element = document.createElement('meta');
@@ -42,10 +46,13 @@ function upsertMeta(
 }
 
 function upsertCanonical(href: string) {
-  let link =
-    document.head.querySelector<HTMLLinkElement>(
+  const existingLinks = Array.from(
+    document.head.querySelectorAll<HTMLLinkElement>(
       'link[rel="canonical"]'
-    );
+    )
+  );
+
+  let link = existingLinks[0];
 
   if (!link) {
     link = document.createElement('link');
@@ -54,6 +61,18 @@ function upsertCanonical(href: string) {
   }
 
   link.setAttribute('href', href);
+
+  existingLinks.slice(1).forEach((duplicate) => {
+    duplicate.remove();
+  });
+}
+
+function getCanonicalPath(pathname: string) {
+  if (pathname === '/') {
+    return '/';
+  }
+
+  return pathname.replace(/\/+$/, '');
 }
 
 export function usePageMeta({
@@ -65,7 +84,7 @@ export function usePageMeta({
   canonical,
   noIndex = false,
 }: PageMetaOptions) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const pathname = window.location.pathname;
 
     const isPrivatePath =
@@ -73,10 +92,13 @@ export function usePageMeta({
         pathname.startsWith(prefix)
       );
 
+    const normalizedPath =
+      getCanonicalPath(pathname);
+
     const canonicalUrl =
       canonical ||
       ogUrl ||
-      `${window.location.origin}${pathname}`;
+      `${SITE_ORIGIN}${normalizedPath}`;
 
     const robotsValue =
       noIndex || isPrivatePath
