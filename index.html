@@ -1,204 +1,187 @@
-import { useLayoutEffect } from 'react';
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
 
-type PageMetaOptions = {
-  title: string;
-  description: string;
-  ogImage?: string;
-  ogUrl?: string;
-  ogType?: string;
-  canonical?: string;
-  noIndex?: boolean;
-};
+    <title>ZebraLink | Digital & NFC Business Cards</title>
 
-const DEFAULT_IMAGE =
-  'https://zebralinkcard.com/og-image.png';
+    <meta
+      name="description"
+      content="Create digital and NFC business cards for African professionals and teams. Share by QR or NFC, capture leads, and follow up instantly on WhatsApp."
+    />
 
-const SITE_ORIGIN =
-  'https://zebralinkcard.com';
+    <meta name="author" content="ZebraLink" />
 
-const PRIVATE_PATH_PREFIXES = [
-  '/dashboard',
-  '/my-card',
-  '/auth',
-  '/reset-password',
-  '/settings',
-  '/admin',
-];
+    <link
+      rel="canonical"
+      href="https://zebralinkcard.com/"
+    />
 
-function upsertMeta(
-  selector: string,
-  attribute: 'name' | 'property',
-  key: string,
-  content: string
-) {
-  let element =
-    document.head.querySelector<HTMLMetaElement>(
-      selector
-    );
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json" />
 
-  if (!element) {
-    element = document.createElement('meta');
-    element.setAttribute(attribute, key);
-    document.head.appendChild(element);
-  }
+    <meta
+      name="theme-color"
+      content="#0A0F2C"
+    />
 
-  element.setAttribute('content', content);
-}
+    <meta
+      name="mobile-web-app-capable"
+      content="yes"
+    />
 
-function upsertCanonical(href: string) {
-  const existingLinks = Array.from(
-    document.head.querySelectorAll<HTMLLinkElement>(
-      'link[rel="canonical"]'
-    )
-  );
+    <meta
+      name="apple-mobile-web-app-capable"
+      content="yes"
+    />
 
-  let link = existingLinks[0];
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
 
-  if (!link) {
-    link = document.createElement('link');
-    link.setAttribute('rel', 'canonical');
-    document.head.appendChild(link);
-  }
+    <meta
+      name="apple-mobile-web-app-title"
+      content="ZebraLink"
+    />
 
-  link.setAttribute('href', href);
+    <link
+      rel="apple-touch-icon"
+      href="/apple-touch-icon.png"
+    />
 
-  existingLinks.slice(1).forEach((duplicate) => {
-    duplicate.remove();
-  });
-}
+    <link
+      rel="icon"
+      href="/favicon.ico"
+      sizes="any"
+    />
 
-function getCanonicalPath(pathname: string) {
-  if (pathname === '/') {
-    return '/';
-  }
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="512x512"
+      href="/zebralink-icon-512.png"
+    />
 
-  return pathname.replace(/\/+$/, '');
-}
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="/zebralink-icon-192.png"
+    />
 
-export function usePageMeta({
-  title,
-  description,
-  ogImage = DEFAULT_IMAGE,
-  ogUrl,
-  ogType = 'website',
-  canonical,
-  noIndex = false,
-}: PageMetaOptions) {
-  useLayoutEffect(() => {
-    const pathname = window.location.pathname;
+    <!-- Open Graph -->
+    <meta
+      property="og:title"
+      content="ZebraLink | Digital & NFC Business Cards"
+    />
 
-    const isPrivatePath =
-      PRIVATE_PATH_PREFIXES.some((prefix) =>
-        pathname.startsWith(prefix)
-      );
+    <meta
+      property="og:description"
+      content="Create digital and NFC business cards for African professionals and teams. Share by QR or NFC, capture leads, and follow up instantly on WhatsApp."
+    />
 
-    const normalizedPath =
-      getCanonicalPath(pathname);
+    <meta
+      property="og:type"
+      content="website"
+    />
 
-    const canonicalUrl =
-      canonical ||
-      ogUrl ||
-      `${SITE_ORIGIN}${normalizedPath}`;
+    <meta
+      property="og:url"
+      content="https://zebralinkcard.com/"
+    />
 
-    const robotsValue =
-      noIndex || isPrivatePath
-        ? 'noindex, nofollow, noarchive'
-        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    <meta
+      property="og:site_name"
+      content="ZebraLink"
+    />
 
-    document.title = title;
+    <meta
+      property="og:image"
+      content="https://zebralinkcard.com/og-image.png"
+    />
 
-    upsertMeta(
-      'meta[name="description"]',
-      'name',
-      'description',
-      description
-    );
+    <meta
+      property="og:image:width"
+      content="1200"
+    />
 
-    upsertMeta(
-      'meta[name="robots"]',
-      'name',
-      'robots',
-      robotsValue
-    );
+    <meta
+      property="og:image:height"
+      content="630"
+    />
 
-    upsertMeta(
-      'meta[name="googlebot"]',
-      'name',
-      'googlebot',
-      robotsValue
-    );
+    <meta
+      property="og:image:alt"
+      content="ZebraLink digital and NFC business cards for African professionals and businesses"
+    />
 
-    upsertMeta(
-      'meta[property="og:title"]',
-      'property',
-      'og:title',
-      title
-    );
+    <!-- Twitter / X -->
+    <meta
+      name="twitter:card"
+      content="summary_large_image"
+    />
 
-    upsertMeta(
-      'meta[property="og:description"]',
-      'property',
-      'og:description',
-      description
-    );
+    <meta
+      name="twitter:title"
+      content="ZebraLink | Digital & NFC Business Cards"
+    />
 
-    upsertMeta(
-      'meta[property="og:type"]',
-      'property',
-      'og:type',
-      ogType
-    );
+    <meta
+      name="twitter:description"
+      content="Create digital and NFC business cards for African professionals and teams. Share by QR or NFC, capture leads, and follow up instantly on WhatsApp."
+    />
 
-    upsertMeta(
-      'meta[property="og:url"]',
-      'property',
-      'og:url',
-      canonicalUrl
-    );
+    <meta
+      name="twitter:image"
+      content="https://zebralinkcard.com/og-image.png"
+    />
 
-    upsertMeta(
-      'meta[property="og:image"]',
-      'property',
-      'og:image',
-      ogImage
-    );
+    <!-- Search / Entity signals -->
+    <meta
+      name="application-name"
+      content="ZebraLink"
+    />
 
-    upsertMeta(
-      'meta[name="twitter:card"]',
-      'name',
-      'twitter:card',
-      'summary_large_image'
-    );
+    <meta
+      name="keywords"
+      content="digital business card, NFC business card, QR business card, smart business card, digital business card Nigeria, NFC business card Nigeria, digital business card Africa, ZebraLink"
+    />
 
-    upsertMeta(
-      'meta[name="twitter:title"]',
-      'name',
-      'twitter:title',
-      title
-    );
+    <!-- Fonts -->
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
 
-    upsertMeta(
-      'meta[name="twitter:description"]',
-      'name',
-      'twitter:description',
-      description
-    );
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+  </head>
 
-    upsertMeta(
-      'meta[name="twitter:image"]',
-      'name',
-      'twitter:image',
-      ogImage
-    );
+  <body>
+    <div id="root">
+      <main>
+        <h1>
+          Digital & NFC Business Cards for Africa
+        </h1>
 
-    upsertCanonical(canonicalUrl);
-  }, [
-    canonical,
-    description,
-    noIndex,
-    ogImage,
-    ogType,
-    ogUrl,
-    title,
-  ]);
-}
+        <p>
+          Create, share and manage digital business cards with QR and NFC,
+          capture leads and follow up through WhatsApp.
+        </p>
+      </main>
+    </div>
+
+    <script
+      type="module"
+      src="/src/main.tsx"
+    ></script>
+  </body>
+</html>
