@@ -1,0 +1,44 @@
+{
+  "protectedFiles": [
+    "index.html",
+    "src/main.tsx",
+    "src/hooks/use-page-meta.ts",
+    "vite.config.ts"
+  ],
+  "requiredIndexMarkers": [
+    "<!doctype html",
+    "id=\"root\"",
+    "/src/main.tsx"
+  ],
+  "forbiddenIndexMarkers": [
+    "useLayoutEffect",
+    "useEffect } from 'react'",
+    "export function usePageMeta",
+    "type PageMetaOptions"
+  ],
+  "publicSeoRoutes": [
+    "/digital-business-card-nigeria",
+    "/nfc-business-card-nigeria",
+    "/business-card-lead-capture",
+    "/paper-business-card-alternative",
+    "/guides/what-is-a-digital-business-card",
+    "/guides/nfc-business-card-vs-qr-code"
+  ],
+  "privateRoutePrefixes": [
+    "/dashboard",
+    "/my-card",
+    "/auth",
+    "/reset-password",
+    "/settings",
+    "/admin"
+  ],
+  "forbiddenStagedFilePatterns": [
+    "build-error.txt",
+    "dashboard-diff.txt",
+    "lint-errors.txt",
+    "lint-final.txt",
+    "remaining-errors.txt",
+    "security-audit.txt",
+    "security-deep-dive.txt"
+  ]
+}
