@@ -8,16 +8,110 @@ const SOURCE_HTML = path.join(DIST, 'index.html');
 const SITE = 'https://zebralinkcard.com';
 
 /*
-  PHASE 1 TEST
+  ZEBRALINK SEO PRERENDER
 
-  We are deliberately prerendering only ONE route first.
+  This creates route-specific HTML shells AFTER Vite has
+  successfully built the normal React application.
 
-  Bing specifically flagged this page as using the homepage canonical.
-  Once this works safely in production, we will expand the same system
-  to the other ZebraLink SEO pages.
+  IMPORTANT:
+  - Source index.html is never modified.
+  - React routing is never modified.
+  - Vite configuration is never modified.
+  - Each SEO route gets its own canonical, title,
+    description and static fallback content.
 */
 
 const pages = [
+  {
+    path: '/digital-business-card-nigeria',
+
+    title:
+      'Digital Business Card Nigeria | ZebraLink NFC & QR',
+
+    description:
+      'Create a digital business card in Nigeria with QR, NFC, lead capture and WhatsApp follow-up. Start free or order a ZebraLink NFC card.',
+
+    h1:
+      'Digital Business Cards in Nigeria',
+
+    intro:
+      'Create and share a professional digital business card using QR and NFC, capture leads and continue conversations through WhatsApp.',
+
+    ogType: 'website',
+  },
+
+  {
+    path: '/nfc-business-card-nigeria',
+
+    title:
+      'NFC Business Card Nigeria | ZebraLink',
+
+    description:
+      'Get an NFC business card in Nigeria with digital profiles, QR sharing, lead capture and WhatsApp follow-up for professionals, founders and teams.',
+
+    h1:
+      'NFC Business Cards in Nigeria',
+
+    intro:
+      'Tap, connect and capture leads with a ZebraLink NFC business card built for modern professional networking.',
+
+    ogType: 'website',
+  },
+
+  {
+    path: '/business-card-lead-capture',
+
+    title:
+      'Business Card Lead Capture | ZebraLink',
+
+    description:
+      'Turn networking conversations into captured leads with a digital business card built for contact collection and WhatsApp follow-up.',
+
+    h1:
+      'Business Cards That Capture Leads',
+
+    intro:
+      'ZebraLink helps professionals, founders and sales teams capture contacts during meetings, events and introductions instead of only sharing details.',
+
+    ogType: 'website',
+  },
+
+  {
+    path: '/paper-business-card-alternative',
+
+    title:
+      'Paper Business Card Alternative | ZebraLink',
+
+    description:
+      'Explore a modern alternative to paper business cards using digital profiles, QR codes, NFC sharing, lead capture and WhatsApp follow-up.',
+
+    h1:
+      'A Modern Alternative to Paper Business Cards',
+
+    intro:
+      'Move beyond printed cards with a digital business card that can be shared, updated and used to capture contacts after networking.',
+
+    ogType: 'website',
+  },
+
+  {
+    path: '/guides/what-is-a-digital-business-card',
+
+    title:
+      'What Is a Digital Business Card? | ZebraLink Guide',
+
+    description:
+      'Learn what a digital business card is, how QR and NFC sharing work, how digital cards differ from paper cards and how they can support lead capture.',
+
+    h1:
+      'What Is a Digital Business Card?',
+
+    intro:
+      'A practical guide to digital business cards, QR sharing, NFC, lead capture and how modern networking differs from handing over a traditional paper card.',
+
+    ogType: 'article',
+  },
+
   {
     path: '/guides/nfc-business-card-vs-qr-code',
 
@@ -38,7 +132,10 @@ const pages = [
 ];
 
 function fail(message) {
-  console.error(`\n❌ SEO PRERENDER FAILED\n\n${message}\n`);
+  console.error(
+    `\n❌ SEO PRERENDER FAILED\n\n${message}\n`
+  );
+
   process.exit(1);
 }
 
@@ -58,7 +155,11 @@ function removeTag(html, pattern) {
   return html.replace(pattern, '');
 }
 
-function replaceRootFallback(html, h1, intro) {
+function replaceRootFallback(
+  html,
+  h1,
+  intro
+) {
   const rootPattern =
     /<div\s+id=["']root["'][^>]*>[\s\S]*?<\/div>/i;
 
@@ -76,20 +177,26 @@ function replaceRootFallback(html, h1, intro) {
     );
   }
 
-  return html.replace(rootPattern, replacement);
+  return html.replace(
+    rootPattern,
+    replacement
+  );
 }
 
-function createRouteHtml(sourceHtml, page) {
+function createRouteHtml(
+  sourceHtml,
+  page
+) {
   const canonical =
     `${SITE}${page.path}`;
 
   let html = sourceHtml;
 
   /*
-    Remove metadata inherited from the homepage.
+    REMOVE HOMEPAGE-SPECIFIC METADATA
 
-    This is done only in the generated route HTML.
-    The real root index.html is NOT modified.
+    This happens only inside each generated route file.
+    The original dist/index.html remains untouched.
   */
 
   html = removeTag(
@@ -138,15 +245,19 @@ function createRouteHtml(sourceHtml, page) {
   );
 
   /*
-    Route-specific metadata injected before </head>.
+    ROUTE-SPECIFIC METADATA
   */
 
   const metadata = `
-    <title>${escapeHtml(page.title)}</title>
+    <title>${escapeHtml(
+      page.title
+    )}</title>
 
     <meta
       name="description"
-      content="${escapeHtml(page.description)}"
+      content="${escapeHtml(
+        page.description
+      )}"
     />
 
     <link
@@ -156,12 +267,16 @@ function createRouteHtml(sourceHtml, page) {
 
     <meta
       property="og:title"
-      content="${escapeHtml(page.title)}"
+      content="${escapeHtml(
+        page.title
+      )}"
     />
 
     <meta
       property="og:description"
-      content="${escapeHtml(page.description)}"
+      content="${escapeHtml(
+        page.description
+      )}"
     />
 
     <meta
@@ -176,29 +291,58 @@ function createRouteHtml(sourceHtml, page) {
 
     <meta
       name="twitter:title"
-      content="${escapeHtml(page.title)}"
+      content="${escapeHtml(
+        page.title
+      )}"
     />
 
     <meta
       name="twitter:description"
-      content="${escapeHtml(page.description)}"
+      content="${escapeHtml(
+        page.description
+      )}"
     />
 
     <script type="application/ld+json">
       ${JSON.stringify(
         {
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
+          '@context':
+            'https://schema.org',
+
+          '@type':
+            page.ogType === 'article'
+              ? 'Article'
+              : 'WebPage',
+
           name: page.title,
-          description: page.description,
-          url: canonical,
+
+          headline:
+            page.ogType === 'article'
+              ? page.h1
+              : undefined,
+
+          description:
+            page.description,
+
+          url:
+            canonical,
+
+          mainEntityOfPage:
+            canonical,
+
           isPartOf: {
             '@type': 'WebSite',
+            '@id':
+              'https://zebralinkcard.com/#website',
             name: 'ZebraLink',
             url: SITE,
           },
+
           publisher: {
-            '@type': 'Organization',
+            '@type':
+              'Organization',
+            '@id':
+              'https://zebralinkcard.com/#organization',
             name: 'ZebraLink',
             url: SITE,
           },
@@ -221,9 +365,9 @@ function createRouteHtml(sourceHtml, page) {
   );
 
   /*
-    Replace only the static fallback inside #root.
+    STATIC CRAWLER FALLBACK
 
-    React will still load from the normal Vite bundle.
+    React still loads normally afterwards.
   */
 
   html = replaceRootFallback(
@@ -242,25 +386,31 @@ function validateGeneratedHtml(
   const canonical =
     `${SITE}${page.path}`;
 
-  const required = [
-    '<!doctype html',
-    'id="root"',
-    canonical,
-    `<title>${page.title}</title>`,
-    page.h1,
-  ];
+ const required = [
+  '<!doctype html',
+  'id="root"',
+  canonical,
+  `<title>${escapeHtml(page.title)}</title>`,
+  escapeHtml(page.h1),
+];
 
   for (const marker of required) {
     if (
       !html
         .toLowerCase()
-        .includes(marker.toLowerCase())
+        .includes(
+          marker.toLowerCase()
+        )
     ) {
       fail(
         `Generated page is missing required marker:\n${marker}`
       );
     }
   }
+
+  /*
+    Detect source-code contamination.
+  */
 
   const dangerousMarkers = [
     "import { useEffect } from 'react'",
@@ -270,7 +420,8 @@ function validateGeneratedHtml(
   ];
 
   for (
-    const marker of dangerousMarkers
+    const marker of
+    dangerousMarkers
   ) {
     if (html.includes(marker)) {
       fail(
@@ -280,21 +431,24 @@ function validateGeneratedHtml(
   }
 
   /*
-    Make sure this route does NOT still advertise
-    the homepage as canonical.
+    Prevent the exact Bing problem
+    we previously experienced.
   */
 
   const homepageCanonical =
     /<link[^>]+rel=["']canonical["'][^>]+href=["']https:\/\/zebralinkcard\.com\/["'][^>]*>/i;
 
-  if (homepageCanonical.test(html)) {
+  if (
+    page.path !== '/' &&
+    homepageCanonical.test(html)
+  ) {
     fail(
       `Generated route still contains the homepage canonical:\n${page.path}`
     );
   }
 
   /*
-    Exactly one canonical should remain.
+    Exactly one canonical must exist.
   */
 
   const canonicalCount =
@@ -307,6 +461,41 @@ function validateGeneratedHtml(
   if (canonicalCount !== 1) {
     fail(
       `Expected exactly 1 canonical tag but found ${canonicalCount} for ${page.path}`
+    );
+  }
+
+  /*
+    Make sure the canonical is the
+    current route, not another route.
+  */
+
+  const canonicalPattern =
+    new RegExp(
+      `<link[^>]+rel=["']canonical["'][^>]+href=["']${canonical.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        '\\$&'
+      )}["'][^>]*>`,
+      'i'
+    );
+
+  if (
+    !canonicalPattern.test(html)
+  ) {
+    fail(
+      `Correct canonical was not found for:\n${page.path}`
+    );
+  }
+
+  /*
+    Must retain Vite application assets.
+  */
+
+  const assetPattern =
+    /\/assets\/[^"' ]+\.(js|css)/i;
+
+  if (!assetPattern.test(html)) {
+    fail(
+      `Generated HTML has lost its Vite application assets:\n${page.path}`
     );
   }
 }
@@ -349,6 +538,10 @@ pass(
   'source dist/index.html looks valid'
 );
 
+console.log(
+  `\nGenerating ${pages.length} ZebraLink SEO pages...\n`
+);
+
 for (const page of pages) {
   const routeHtml =
     createRouteHtml(
@@ -362,7 +555,10 @@ for (const page of pages) {
   );
 
   const relativePath =
-    page.path.replace(/^\/+/, '');
+    page.path.replace(
+      /^\/+/,
+      ''
+    );
 
   const outputDirectory =
     path.join(
@@ -398,18 +594,47 @@ for (const page of pages) {
   );
 }
 
+/* --------------------------------------------------
+   FINAL VALIDATION
+-------------------------------------------------- */
+
+for (const page of pages) {
+  const relativePath =
+    page.path.replace(
+      /^\/+/,
+      ''
+    );
+
+  const outputFile =
+    path.join(
+      DIST,
+      relativePath,
+      'index.html'
+    );
+
+  if (!fs.existsSync(outputFile)) {
+    fail(
+      `Expected generated file is missing:\n${outputFile}`
+    );
+  }
+}
+
 console.log(
-  '\n✅ ZebraLink SEO prerender test completed successfully\n'
+  `\n✅ ZebraLink SEO prerender completed successfully`
 );
 
 console.log(
-  'No source application files were modified.'
+  `✅ ${pages.length} SEO routes generated`
 );
 
 console.log(
-  'Test route:'
+  '✅ No source application files were modified'
 );
 
 console.log(
-  `${SITE}/guides/nfc-business-card-vs-qr-code`
+  '✅ Route-specific canonical URLs validated'
+);
+
+console.log(
+  '✅ Built application assets preserved\n'
 );
