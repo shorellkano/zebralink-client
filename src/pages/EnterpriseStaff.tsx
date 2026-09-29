@@ -1,0 +1,1296 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+
+import {
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
+
+import {
+  ArrowLeft,
+  Building2,
+  Loader2,
+  MailPlus,
+  RefreshCw,
+  ShieldCheck,
+  UserCog,
+  UserMinus,
+  UserRoundCheck,
+  UsersRound,
+} from 'lucide-react';
+
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import zebraLinkLogo from '@/assets/zebralink-logo.png';
+
+type OrganizationRole =
+  | 'owner'
+  | 'admin'
+  | 'manager'
+  | 'member'
+  | 'viewer';
+
+type MemberStatus =
+  | 'invited'
+  | 'active'
+  | 'suspended'
+  | 'removed';
+
+type OrganizationMember = {
+  id: string;
+  organization_id: string;
+  user_id: string | null;
+  invited_email: string | null;
+  team_id: string | null;
+  role: OrganizationRole;
+  status: MemberStatus;
+  job_title: string | null;
+  employee_reference: string | null;
+  joined_at: string | null;
+  created_at: string;
+};
+
+type OrganizationTeam = {
+  id: string;
+  name: string;
+};
+
+type Organization = {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  verification_status: string;
+};
+
+const roleLabels: Record<OrganizationRole, string> = {
+  owner: 'Owner',
+  admin: 'Admin',
+  manager: 'Manager',
+  member: 'Member',
+  viewer: 'Viewer',
+};
+
+const statusLabels: Record<MemberStatus, string> = {
+  invited: 'Invitation pending',
+  active: 'Active',
+  suspended: 'Suspended',
+  removed: 'Removed',
+};
+
+function errorMessage(error: unknown) {
+  if (
+    error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    typeof error.message === 'string'
+  ) {
+    return error.message;
+  }
+
+  return 'Something went wrong. Please try again.';
+}
+
+export default function EnterpriseStaff() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const {
+    user,
+    loading: authLoading,
+  } = useAuth();
+
+  const organizationId =
+    searchParams.get('organization');
+
+  const [organization, setOrganization] =
+    useState<Organization | null>(null);
+
+  const [currentMembership, setCurrentMembership] =
+    useState<OrganizationMember | null>(null);
+
+  const [members, setMembers] = useState<
+    OrganizationMember[]
+  >([]);
+
+  const [teams, setTeams] = useState<
+    OrganizationTeam[]
+  >([]);
+
+  const [loading, setLoading] = useState(true);
+  const [workingId, setWorkingId] =
+    useState<string | null>(null);
+
+  const [message, setMessage] =
+    useState<string | null>(null);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  const [inviteEmail, setInviteEmail] =
+    useState('');
+
+  const [inviteRole, setInviteRole] =
+    useState<Exclude<OrganizationRole, 'owner'>>(
+      'member',
+    );
+
+  const [inviteTeamId, setInviteTeamId] =
+    useState('');
+
+  const [inviteJobTitle, setInviteJobTitle] =
+    useState('');
+
+  const [
+    inviteEmployeeReference,
+    setInviteEmployeeReference,
+  ] = useState('');
+
+  const [inviteLoading, setInviteLoading] =
+    useState(false);
+
+  const loadStaff = useCallback(async () => {
+    if (!user || !organizationId) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const [
+        organizationResult,
+        membershipResult,
+        membersResult,
+        teamsResult,
+      ] = await Promise.all([
+        supabase
+          .from('organizations')
+          .select(
+            `
+              id,
+              name,
+              slug,
+              status,
+              verification_status
+            `,
+          )
+          .eq('id', organizationId)
+          .single(),
+
+        supabase
+          .from('organization_members')
+          .select(
+            `
+              id,
+              organization_id,
+              user_id,
+              invited_email,
+              team_id,
+              role,
+              status,
+              job_title,
+              employee_reference,
+              joined_at,
+              created_at
+            `,
+          )
+          .eq('organization_id', organizationId)
+          .eq('user_id', user.id)
+          .eq('status', 'active')
+          .single(),
+
+        supabase
+          .from('organization_members')
+          .select(
+            `
+              id,
+              organization_id,
+              user_id,
+              invited_email,
+              team_id,
+              role,
+              status,
+              job_title,
+              employee_reference,
+              joined_at,
+              created_at
+            `,
+          )
+          .eq('organization_id', organizationId)
+          .order('created_at', {
+            ascending: true,
+          }),
+
+        supabase
+          .from('organization_teams')
+          .select(
+            `
+              id,
+              name
+            `,
+          )
+          .eq('organization_id', organizationId)
+          .order('name'),
+      ]);
+
+      if (organizationResult.error) {
+        throw organizationResult.error;
+      }
+
+      if (membershipResult.error) {
+        throw membershipResult.error;
+      }
+
+      if (membersResult.error) {
+        throw membersResult.error;
+      }
+
+      if (teamsResult.error) {
+        throw teamsResult.error;
+      }
+
+      setOrganization(
+        organizationResult.data as Organization,
+      );
+
+      setCurrentMembership(
+        membershipResult.data as OrganizationMember,
+      );
+
+      setMembers(
+        (membersResult.data ??
+          []) as OrganizationMember[],
+      );
+
+      setTeams(
+        (teamsResult.data ??
+          []) as OrganizationTeam[],
+      );
+    } catch (caughtError) {
+      console.error(
+        'Failed to load Enterprise staff:',
+        caughtError,
+      );
+
+      setError(errorMessage(caughtError));
+    } finally {
+      setLoading(false);
+    }
+  }, [organizationId, user]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) return;
+
+    void loadStaff();
+  }, [
+    authLoading,
+    user,
+    loadStaff,
+  ]);
+
+  const canManage =
+    currentMembership?.role === 'owner' ||
+    currentMembership?.role === 'admin';
+
+  const activeMembers = useMemo(
+    () =>
+      members.filter(
+        (member) => member.status === 'active',
+      ),
+    [members],
+  );
+
+  const pendingMembers = useMemo(
+    () =>
+      members.filter(
+        (member) => member.status === 'invited',
+      ),
+    [members],
+  );
+
+  const suspendedMembers = useMemo(
+    () =>
+      members.filter(
+        (member) => member.status === 'suspended',
+      ),
+    [members],
+  );
+
+  function teamName(teamId: string | null) {
+    if (!teamId) return 'No team';
+
+    return (
+      teams.find((team) => team.id === teamId)
+        ?.name ?? 'Unknown team'
+    );
+  }
+
+  function canManageTarget(
+    target: OrganizationMember,
+  ) {
+    if (!currentMembership) return false;
+
+    if (target.id === currentMembership.id) {
+      return false;
+    }
+
+    if (target.role === 'owner') {
+      return false;
+    }
+
+    if (currentMembership.role === 'owner') {
+      return true;
+    }
+
+    if (currentMembership.role === 'admin') {
+      return (
+        target.role !== 'admin' &&
+        target.role !== 'owner'
+      );
+    }
+
+    return false;
+  }
+
+  function availableRoles() {
+    if (currentMembership?.role === 'owner') {
+      return [
+        'admin',
+        'manager',
+        'member',
+        'viewer',
+      ] as OrganizationRole[];
+    }
+
+    return [
+      'manager',
+      'member',
+      'viewer',
+    ] as OrganizationRole[];
+  }
+
+  async function handleInvite() {
+    if (!organizationId) return;
+
+    const email = inviteEmail.trim();
+
+    if (!email) {
+      setError(
+        'Enter the staff member email address.',
+      );
+      return;
+    }
+
+    setInviteLoading(true);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const { error: inviteError } =
+        await supabase.rpc(
+          'enterprise_invite_member',
+          {
+            p_organization_id: organizationId,
+            p_email: email,
+            p_role: inviteRole,
+            p_team_id:
+              inviteTeamId || undefined,
+            p_job_title:
+              inviteJobTitle.trim() || undefined,
+            p_employee_reference:
+              inviteEmployeeReference.trim() ||
+              undefined,
+          },
+        );
+
+      if (inviteError) {
+        throw inviteError;
+      }
+
+      setInviteEmail('');
+      setInviteRole('member');
+      setInviteTeamId('');
+      setInviteJobTitle('');
+      setInviteEmployeeReference('');
+
+      setMessage(
+        `Invitation created for ${email}.`,
+      );
+
+      await loadStaff();
+    } catch (caughtError) {
+      console.error(
+        'Enterprise invitation failed:',
+        caughtError,
+      );
+
+      setError(errorMessage(caughtError));
+    } finally {
+      setInviteLoading(false);
+    }
+  }
+
+  async function handleRoleChange(
+    membershipId: string,
+    newRole: OrganizationRole,
+  ) {
+    setWorkingId(membershipId);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const { error: roleError } =
+        await supabase.rpc(
+          'enterprise_change_member_role',
+          {
+            p_membership_id: membershipId,
+            p_new_role: newRole,
+          },
+        );
+
+      if (roleError) {
+        throw roleError;
+      }
+
+      setMessage('Staff role updated.');
+      await loadStaff();
+    } catch (caughtError) {
+      console.error(
+        'Role update failed:',
+        caughtError,
+      );
+
+      setError(errorMessage(caughtError));
+    } finally {
+      setWorkingId(null);
+    }
+  }
+
+  async function handleTeamChange(
+    membershipId: string,
+    teamId: string,
+  ) {
+    setWorkingId(membershipId);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const { error: teamError } =
+        await supabase.rpc(
+          'enterprise_move_member_team',
+          {
+            p_membership_id: membershipId,
+            p_team_id: teamId || undefined,
+          },
+        );
+
+      if (teamError) {
+        throw teamError;
+      }
+
+      setMessage('Team assignment updated.');
+      await loadStaff();
+    } catch (caughtError) {
+      console.error(
+        'Team assignment failed:',
+        caughtError,
+      );
+
+      setError(errorMessage(caughtError));
+    } finally {
+      setWorkingId(null);
+    }
+  }
+
+  async function handleSuspend(
+    member: OrganizationMember,
+  ) {
+    const confirmed = window.confirm(
+      `Suspend ${
+        member.invited_email ??
+        member.employee_reference ??
+        'this staff member'
+      }?`,
+    );
+
+    if (!confirmed) return;
+
+    setWorkingId(member.id);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const { error: suspendError } =
+        await supabase.rpc(
+          'enterprise_suspend_member',
+          {
+            p_membership_id: member.id,
+          },
+        );
+
+      if (suspendError) {
+        throw suspendError;
+      }
+
+      setMessage('Staff member suspended.');
+      await loadStaff();
+    } catch (caughtError) {
+      console.error(
+        'Suspend member failed:',
+        caughtError,
+      );
+
+      setError(errorMessage(caughtError));
+    } finally {
+      setWorkingId(null);
+    }
+  }
+
+  async function handleRestore(
+    member: OrganizationMember,
+  ) {
+    setWorkingId(member.id);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const { error: restoreError } =
+        await supabase.rpc(
+          'enterprise_restore_member',
+          {
+            p_membership_id: member.id,
+          },
+        );
+
+      if (restoreError) {
+        throw restoreError;
+      }
+
+      setMessage('Staff member restored.');
+      await loadStaff();
+    } catch (caughtError) {
+      console.error(
+        'Restore member failed:',
+        caughtError,
+      );
+
+      setError(errorMessage(caughtError));
+    } finally {
+      setWorkingId(null);
+    }
+  }
+
+  async function handleRemove(
+    member: OrganizationMember,
+  ) {
+    const confirmed = window.confirm(
+      `Remove ${
+        member.invited_email ??
+        member.employee_reference ??
+        'this staff member'
+      } from the organisation?`,
+    );
+
+    if (!confirmed) return;
+
+    setWorkingId(member.id);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const { error: removeError } =
+        await supabase.rpc(
+          'enterprise_remove_member',
+          {
+            p_membership_id: member.id,
+          },
+        );
+
+      if (removeError) {
+        throw removeError;
+      }
+
+      setMessage(
+        member.status === 'invited'
+          ? 'Invitation removed.'
+          : 'Staff member removed.',
+      );
+
+      await loadStaff();
+    } catch (caughtError) {
+      console.error(
+        'Remove member failed:',
+        caughtError,
+      );
+
+      setError(errorMessage(caughtError));
+    } finally {
+      setWorkingId(null);
+    }
+  }
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-10 h-10 mx-auto animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">
+            Loading staff workspace...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-2xl border border-border bg-card p-8 text-center">
+          <ShieldCheck className="w-10 h-10 mx-auto text-primary" />
+
+          <h1 className="text-2xl font-bold mt-4">
+            Sign in required
+          </h1>
+
+          <p className="text-muted-foreground mt-2">
+            Sign in to access your Enterprise
+            workspace.
+          </p>
+
+          <Button
+            className="mt-6"
+            onClick={() => navigate('/auth')}
+          >
+            Sign in
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!organizationId) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="max-w-lg w-full rounded-2xl border border-border bg-card p-8">
+          <h1 className="text-2xl font-bold">
+            Organisation not selected
+          </h1>
+
+          <p className="text-muted-foreground mt-2">
+            Return to Enterprise and select an
+            organisation.
+          </p>
+
+          <Button
+            className="mt-6"
+            onClick={() => navigate('/enterprise')}
+          >
+            Back to Enterprise
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !organization) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="max-w-lg w-full rounded-2xl border border-destructive/40 bg-card p-8">
+          <h1 className="text-2xl font-bold">
+            Staff workspace unavailable
+          </h1>
+
+          <p className="text-muted-foreground mt-3">
+            {error}
+          </p>
+
+          <Button
+            className="mt-6"
+            onClick={() => void loadStaff()}
+          >
+            Try again
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!organization || !currentMembership) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="max-w-lg w-full rounded-2xl border border-border bg-card p-8">
+          <h1 className="text-2xl font-bold">
+            Access unavailable
+          </h1>
+
+          <p className="text-muted-foreground mt-3">
+            You do not have an active membership in
+            this organisation.
+          </p>
+
+          <Button
+            className="mt-6"
+            onClick={() => navigate('/enterprise')}
+          >
+            Back to Enterprise
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const memberCard = (
+    member: OrganizationMember,
+  ) => {
+    const targetManageable =
+      canManageTarget(member);
+
+    const busy = workingId === member.id;
+
+    return (
+      <div
+        key={member.id}
+        className="rounded-2xl border border-border bg-card p-5"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-semibold text-lg break-all">
+                {member.invited_email ??
+                  member.employee_reference ??
+                  'Organisation member'}
+              </h3>
+
+              <span className="rounded-full border border-border px-2.5 py-1 text-xs">
+                {roleLabels[member.role]}
+              </span>
+
+              <span className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">
+                {statusLabels[member.status]}
+              </span>
+
+              {member.id ===
+                currentMembership.id && (
+                <span className="rounded-full bg-primary/10 text-primary px-2.5 py-1 text-xs font-medium">
+                  You
+                </span>
+              )}
+            </div>
+
+            <div className="mt-3 space-y-1 text-sm text-muted-foreground">
+              <p>
+                {member.job_title ||
+                  'No job title'}
+              </p>
+
+              <p>
+                Team: {teamName(member.team_id)}
+              </p>
+
+              {member.employee_reference && (
+                <p>
+                  Employee ID:{' '}
+                  {member.employee_reference}
+                </p>
+              )}
+
+              {member.user_id && (
+                <p className="text-xs break-all">
+                  User ID: {member.user_id}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {canManage && (
+            <div className="flex flex-col sm:flex-row gap-2 lg:max-w-xl">
+              {member.status === 'active' &&
+                targetManageable && (
+                  <>
+                    <select
+                      value={member.role}
+                      disabled={busy}
+                      onChange={(event) =>
+                        void handleRoleChange(
+                          member.id,
+                          event.target
+                            .value as OrganizationRole,
+                        )
+                      }
+                      className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                    >
+                      {availableRoles().map(
+                        (role) => (
+                          <option
+                            key={role}
+                            value={role}
+                          >
+                            {roleLabels[role]}
+                          </option>
+                        ),
+                      )}
+                    </select>
+
+                    <select
+                      value={
+                        member.team_id ?? ''
+                      }
+                      disabled={busy}
+                      onChange={(event) =>
+                        void handleTeamChange(
+                          member.id,
+                          event.target.value,
+                        )
+                      }
+                      className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="">
+                        No team
+                      </option>
+
+                      {teams.map((team) => (
+                        <option
+                          key={team.id}
+                          value={team.id}
+                        >
+                          {team.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() =>
+                        void handleSuspend(
+                          member,
+                        )
+                      }
+                    >
+                      <UserMinus className="w-4 h-4 mr-2" />
+                      Suspend
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() =>
+                        void handleRemove(member)
+                      }
+                    >
+                      Remove
+                    </Button>
+                  </>
+                )}
+
+              {member.status ===
+                'suspended' &&
+                targetManageable && (
+                  <>
+                    <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() =>
+                        void handleRestore(member)
+                      }
+                    >
+                      <UserRoundCheck className="w-4 h-4 mr-2" />
+                      Restore
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() =>
+                        void handleRemove(member)
+                      }
+                    >
+                      Remove
+                    </Button>
+                  </>
+                )}
+
+              {member.status ===
+                'invited' &&
+                targetManageable && (
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() =>
+                      void handleRemove(member)
+                    }
+                  >
+                    Cancel invitation
+                  </Button>
+                )}
+
+              {member.role === 'owner' && (
+                <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">
+                  <ShieldCheck className="w-4 h-4 text-primary" />
+                  Owner protected
+                </div>
+              )}
+
+              {busy && (
+                <Loader2 className="w-5 h-5 animate-spin self-center" />
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
+        <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() =>
+              navigate('/enterprise')
+            }
+            className="flex items-center gap-3"
+          >
+            <img
+              src={zebraLinkLogo}
+              alt="ZebraLink"
+              className="w-9 h-9"
+            />
+
+            <div className="text-left hidden sm:block">
+              <p className="font-bold leading-none">
+                ZebraLink
+              </p>
+
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Enterprise
+              </p>
+            </div>
+          </button>
+
+          <Button
+            variant="ghost"
+            onClick={() =>
+              navigate('/enterprise')
+            }
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Workspace
+          </Button>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8 md:py-12 max-w-7xl">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2 text-primary text-sm font-semibold uppercase tracking-wide">
+              <UsersRound className="w-4 h-4" />
+              Staff & Roles
+            </div>
+
+            <h1 className="text-3xl md:text-5xl font-bold mt-3">
+              {organization.name}
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-2 mt-4">
+              <span className="rounded-full border border-border px-3 py-1 text-xs font-medium">
+                {roleLabels[
+                  currentMembership.role
+                ]}
+              </span>
+
+              <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+                {activeMembers.length} active
+              </span>
+
+              <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+                {pendingMembers.length} pending
+              </span>
+
+              <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+                {suspendedMembers.length}{' '}
+                suspended
+              </span>
+            </div>
+          </div>
+
+          <Button
+            variant="outline"
+            onClick={() => void loadStaff()}
+          >
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Refresh
+          </Button>
+        </div>
+
+        {message && (
+          <div className="mt-6 rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm">
+            {message}
+          </div>
+        )}
+
+        {error && (
+          <div className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
+            {error}
+          </div>
+        )}
+
+        {canManage && (
+          <section className="mt-8 rounded-2xl border border-border bg-card p-5 md:p-7">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                <MailPlus className="w-5 h-5 text-primary" />
+              </div>
+
+              <div>
+                <h2 className="text-xl font-bold">
+                  Invite staff
+                </h2>
+
+                <p className="text-sm text-muted-foreground mt-1">
+                  Create an organisation
+                  invitation and assign the
+                  initial access level.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+              <div>
+                <label className="text-sm font-medium">
+                  Email address
+                </label>
+
+                <input
+                  type="email"
+                  value={inviteEmail}
+                  onChange={(event) =>
+                    setInviteEmail(
+                      event.target.value,
+                    )
+                  }
+                  placeholder="staff@company.com"
+                  className="mt-2 w-full h-11 rounded-md border border-input bg-background px-3"
+                />
+              </div>
+
+              <div>
+                <label className="text-sm font-medium">
+                  Role
+                </label>
+
+                <select
+                  value={inviteRole}
+                  onChange={(event) =>
+                    setInviteRole(
+                      event.target.value as Exclude<
+                        OrganizationRole,
+                        'owner'
+                      >,
+                    )
+                  }
+                  className="mt-2 w-full h-11 rounded-md border border-input bg-background px-3"
+                >
+                  {availableRoles().map(
+                    (role) => (
+                      <option
+                        key={role}
+                        value={role}
+                      >
+                        {roleLabels[role]}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium">
+                  Team
+                </label>
+
+                <select
+                  value={inviteTeamId}
+                  onChange={(event) =>
+                    setInviteTeamId(
+                      event.target.value,
+                    )
+                  }
+                  className="mt-2 w-full h-11 rounded-md border border-input bg-background px-3"
+                >
+                  <option value="">
+                    No team
+                  </option>
+
+                  {teams.map((team) => (
+                    <option
+                      key={team.id}
+                      value={team.id}
+                    >
+                      {team.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium">
+                  Job title
+                </label>
+
+                <input
+                  value={inviteJobTitle}
+                  onChange={(event) =>
+                    setInviteJobTitle(
+                      event.target.value,
+                    )
+                  }
+                  placeholder="Sales Manager"
+                  className="mt-2 w-full h-11 rounded-md border border-input bg-background px-3"
+                />
+              </div>
+
+              <div>
+                <label className="text-sm font-medium">
+                  Employee reference
+                </label>
+
+                <input
+                  value={
+                    inviteEmployeeReference
+                  }
+                  onChange={(event) =>
+                    setInviteEmployeeReference(
+                      event.target.value,
+                    )
+                  }
+                  placeholder="EMP-001"
+                  className="mt-2 w-full h-11 rounded-md border border-input bg-background px-3"
+                />
+              </div>
+
+              <div className="flex items-end">
+                <Button
+                  className="w-full h-11"
+                  disabled={inviteLoading}
+                  onClick={() =>
+                    void handleInvite()
+                  }
+                >
+                  {inviteLoading ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <MailPlus className="w-4 h-4 mr-2" />
+                  )}
+
+                  Send invitation
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {!canManage && (
+          <div className="mt-8 rounded-2xl border border-border bg-card p-5">
+            <div className="flex gap-3">
+              <ShieldCheck className="w-5 h-5 text-primary shrink-0" />
+
+              <div>
+                <h2 className="font-semibold">
+                  View-only staff access
+                </h2>
+
+                <p className="text-sm text-muted-foreground mt-1">
+                  Owners and Admins manage
+                  invitations, roles and
+                  membership changes.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <section className="mt-10">
+          <div className="flex items-center gap-3 mb-5">
+            <UserRoundCheck className="w-5 h-5 text-primary" />
+
+            <h2 className="text-2xl font-bold">
+              Active staff
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            {activeMembers.length ? (
+              activeMembers.map(memberCard)
+            ) : (
+              <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
+                No active staff yet.
+              </div>
+            )}
+          </div>
+        </section>
+
+        {pendingMembers.length > 0 && (
+          <section className="mt-10">
+            <div className="flex items-center gap-3 mb-5">
+              <MailPlus className="w-5 h-5 text-primary" />
+
+              <h2 className="text-2xl font-bold">
+                Pending invitations
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              {pendingMembers.map(memberCard)}
+            </div>
+          </section>
+        )}
+
+        {suspendedMembers.length > 0 && (
+          <section className="mt-10">
+            <div className="flex items-center gap-3 mb-5">
+              <UserCog className="w-5 h-5 text-primary" />
+
+              <h2 className="text-2xl font-bold">
+                Suspended staff
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              {suspendedMembers.map(memberCard)}
+            </div>
+          </section>
+        )}
+
+        <section className="mt-10 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-start gap-3">
+            <Building2 className="w-5 h-5 text-primary mt-0.5" />
+
+            <div>
+              <p className="font-semibold">
+                Organisation security
+              </p>
+
+              <p className="text-sm text-muted-foreground mt-1">
+                Owner protection, role boundaries,
+                suspension, removal and membership
+                changes remain enforced by the
+                Enterprise database functions rather
+                than trusting the browser interface.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

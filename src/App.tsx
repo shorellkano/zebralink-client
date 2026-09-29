@@ -24,7 +24,9 @@ import DigitalBusinessCardNigeria from "./pages/DigitalBusinessCardNigeria";
 import DigitalBusinessCardGuide from "./pages/DigitalBusinessCardGuide";
 import PublicProfile from "./pages/PublicProfile";
 import NotFound from "./pages/NotFound";
-
+import EnterpriseDashboard from "./pages/EnterpriseDashboard"; 
+import EnterpriseStaff from "./pages/EnterpriseStaff";
+import EnterpriseInvite from "./pages/EnterpriseInvite";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -75,6 +77,22 @@ const App = () => (
   path="/guides/nfc-business-card-vs-qr-code"
   element={<NfcVsQrGuide />}
 />
+
+<Route
+  path="/enterprise"
+  element={<EnterpriseDashboard />}
+/>
+
+<Route
+  path="/enterprise/staff"
+  element={<EnterpriseStaff />}
+/>
+
+<Route
+  path="/enterprise/invite/:token"
+  element={<EnterpriseInvite />}
+/>
+
   <Route
     path="/:username"
     element={<PublicProfile />}

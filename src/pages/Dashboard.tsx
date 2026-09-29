@@ -25,6 +25,7 @@ import {
   QrCode,
   Share2,
   ArrowLeft,
+  Building2,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { PhoneInput } from '@/components/PhoneInput';
@@ -663,6 +664,15 @@ export default function Dashboard() {
           >
             <Users className="w-4 h-4" />
             Leads
+          </Button>
+          <Button
+       variant="ghost"
+     onClick={() => navigate('/enterprise')}
+     className="flex items-center gap-2"
+       data-testid="tab-enterprise"
+>
+        <Building2 className="w-4 h-4" />
+          Enterprise
           </Button>
           {isAdmin && (
             <Button
