@@ -27,6 +27,7 @@ import NotFound from "./pages/NotFound";
 import EnterpriseDashboard from "./pages/EnterpriseDashboard"; 
 import EnterpriseStaff from "./pages/EnterpriseStaff";
 import EnterpriseInvite from "./pages/EnterpriseInvite";
+import EnterpriseTeams from "./pages/EnterpriseTeams";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -91,6 +92,11 @@ const App = () => (
 <Route
   path="/enterprise/invite/:token"
   element={<EnterpriseInvite />}
+/>
+
+<Route
+  path="/enterprise/teams"
+  element={<EnterpriseTeams />}
 />
 
   <Route
