@@ -123,6 +123,7 @@ export default function EnterpriseStaff() {
   >([]);
 
   const [loading, setLoading] = useState(true);
+
   const [workingId, setWorkingId] =
     useState<string | null>(null);
 
@@ -378,14 +379,15 @@ export default function EnterpriseStaff() {
   }
 
   async function handleInvite() {
-    if (!organizationId) return;
+    const email = inviteEmail.trim().toLowerCase();
 
-    const email = inviteEmail.trim();
+    if (!organizationId) {
+      setError('Organisation is unavailable.');
+      return;
+    }
 
     if (!email) {
-      setError(
-        'Enter the staff member email address.',
-      );
+      setError('Enter an email address.');
       return;
     }
 
@@ -394,25 +396,72 @@ export default function EnterpriseStaff() {
     setMessage(null);
 
     try {
-      const { error: inviteError } =
-        await supabase.rpc(
-          'enterprise_invite_member',
-          {
-            p_organization_id: organizationId,
-            p_email: email,
-            p_role: inviteRole,
-            p_team_id:
-              inviteTeamId || undefined,
-            p_job_title:
-              inviteJobTitle.trim() || undefined,
-            p_employee_reference:
-              inviteEmployeeReference.trim() ||
-              undefined,
-          },
-        );
+      const {
+        data: membershipId,
+        error: inviteError,
+      } = await supabase.rpc(
+        'enterprise_invite_member',
+        {
+          p_organization_id: organizationId,
+          p_email: email,
+          p_role: inviteRole,
+          p_team_id:
+            inviteTeamId || undefined,
+          p_job_title:
+            inviteJobTitle.trim() || undefined,
+          p_employee_reference:
+            inviteEmployeeReference.trim() ||
+            undefined,
+        },
+      );
 
       if (inviteError) {
         throw inviteError;
+      }
+
+      if (
+        !membershipId ||
+        typeof membershipId !== 'string'
+      ) {
+        throw new Error(
+          'Invitation was created but no membership ID was returned.',
+        );
+      }
+
+      const {
+        data: deliveryResult,
+        error: deliveryError,
+      } = await supabase.functions.invoke(
+        'enterprise-send-invitation',
+        {
+          body: {
+            membership_id: membershipId,
+          },
+        },
+      );
+
+      if (
+        deliveryError ||
+        !deliveryResult?.success ||
+        deliveryResult?.email_sent !== true
+      ) {
+        console.error(
+          'Enterprise invitation email delivery failed:',
+          deliveryError ?? deliveryResult,
+        );
+
+        setInviteEmail('');
+        setInviteRole('member');
+        setInviteTeamId('');
+        setInviteJobTitle('');
+        setInviteEmployeeReference('');
+
+        setMessage(
+          `Invitation created for ${email}, but the email could not be delivered yet. Do not create another invitation for this address.`,
+        );
+
+        await loadStaff();
+        return;
       }
 
       setInviteEmail('');
@@ -422,7 +471,7 @@ export default function EnterpriseStaff() {
       setInviteEmployeeReference('');
 
       setMessage(
-        `Invitation created for ${email}.`,
+        `Invitation email sent to ${email}.`,
       );
 
       await loadStaff();
@@ -642,6 +691,7 @@ export default function EnterpriseStaff() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-10 h-10 mx-auto animate-spin text-primary" />
+
           <p className="mt-4 text-sm text-muted-foreground">
             Loading staff workspace...
           </p>
@@ -661,8 +711,7 @@ export default function EnterpriseStaff() {
           </h1>
 
           <p className="text-muted-foreground mt-2">
-            Sign in to access your Enterprise
-            workspace.
+            Sign in to access your Enterprise workspace.
           </p>
 
           <Button
@@ -685,8 +734,7 @@ export default function EnterpriseStaff() {
           </h1>
 
           <p className="text-muted-foreground mt-2">
-            Return to Enterprise and select an
-            organisation.
+            Return to Enterprise and select an organisation.
           </p>
 
           <Button
@@ -732,8 +780,7 @@ export default function EnterpriseStaff() {
           </h1>
 
           <p className="text-muted-foreground mt-3">
-            You do not have an active membership in
-            this organisation.
+            You do not have an active membership in this organisation.
           </p>
 
           <Button
@@ -870,9 +917,7 @@ export default function EnterpriseStaff() {
                       variant="outline"
                       disabled={busy}
                       onClick={() =>
-                        void handleSuspend(
-                          member,
-                        )
+                        void handleSuspend(member)
                       }
                     >
                       <UserMinus className="w-4 h-4 mr-2" />
@@ -1057,9 +1102,7 @@ export default function EnterpriseStaff() {
                 </h2>
 
                 <p className="text-sm text-muted-foreground mt-1">
-                  Create an organisation
-                  invitation and assign the
-                  initial access level.
+                  Create an organisation invitation and assign the initial access level.
                 </p>
               </div>
             </div>
@@ -1210,9 +1253,7 @@ export default function EnterpriseStaff() {
                 </h2>
 
                 <p className="text-sm text-muted-foreground mt-1">
-                  Owners and Admins manage
-                  invitations, roles and
-                  membership changes.
+                  Owners and Admins manage invitations, roles and membership changes.
                 </p>
               </div>
             </div>
@@ -1281,11 +1322,7 @@ export default function EnterpriseStaff() {
               </p>
 
               <p className="text-sm text-muted-foreground mt-1">
-                Owner protection, role boundaries,
-                suspension, removal and membership
-                changes remain enforced by the
-                Enterprise database functions rather
-                than trusting the browser interface.
+                Owner protection, role boundaries, suspension, removal and membership changes remain enforced by the Enterprise database functions rather than trusting the browser interface.
               </p>
             </div>
           </div>

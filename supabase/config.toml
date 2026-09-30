@@ -4,3 +4,5 @@ project_id = "zebralinkcard"
 verify_jwt = false
 [functions.admin-set-nfc-purchased]
 verify_jwt = false
+[functions.enterprise-send-invitation]
+verify_jwt = false
