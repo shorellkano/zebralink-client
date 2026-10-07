@@ -68,6 +68,24 @@ type Organization = {
   verification_status: string;
 };
 
+type ZebraLinkProfile = {
+  id: string;
+  username: string;
+  name: string | null;
+  title: string | null;
+  company: string | null;
+  profile_photo_url: string | null;
+  is_primary: boolean | null;
+  is_active: boolean | null;
+};
+
+type OrganizationMemberProfileLink = {
+  id: string;
+  membership_id: string;
+  profile_id: string;
+  status: string;
+};
+
 const roleLabels: Record<OrganizationRole, string> = {
   owner: 'Owner',
   admin: 'Admin',
@@ -154,6 +172,19 @@ export default function EnterpriseStaff() {
 
   const [inviteLoading, setInviteLoading] =
     useState(false);
+
+  const [myProfiles, setMyProfiles] =
+    useState<ZebraLinkProfile[]>([]);
+
+  const [myProfileLink, setMyProfileLink] =
+    useState<OrganizationMemberProfileLink | null>(
+      null,
+    );
+
+  const [
+    profileLinkLoading,
+    setProfileLinkLoading,
+  ] = useState(false);
 
   const loadStaff = useCallback(async () => {
     if (!user || !organizationId) {
@@ -257,6 +288,61 @@ export default function EnterpriseStaff() {
         throw teamsResult.error;
       }
 
+      const currentMember =
+        membershipResult.data as OrganizationMember;
+
+      const [profilesResult, profileLinkResult] =
+        await Promise.all([
+          supabase
+            .from('profiles')
+            .select(`
+              id,
+              username,
+              name,
+              title,
+              company,
+              profile_photo_url,
+              is_primary,
+              is_active
+            `)
+            .eq('user_id', user.id)
+            .eq('is_active', true)
+            .order('is_primary', {
+              ascending: false,
+            }),
+
+          supabase
+            .from('organization_member_profiles')
+            .select(`
+              id,
+              membership_id,
+              profile_id,
+              status
+            `)
+            .eq('membership_id', currentMember.id)
+            .eq('status', 'active')
+            .maybeSingle(),
+        ]);
+
+      if (profilesResult.error) {
+        throw profilesResult.error;
+      }
+
+      if (profileLinkResult.error) {
+        throw profileLinkResult.error;
+      }
+
+      setMyProfiles(
+        (profilesResult.data ??
+          []) as ZebraLinkProfile[],
+      );
+
+      setMyProfileLink(
+        profileLinkResult.data as
+          | OrganizationMemberProfileLink
+          | null,
+      );
+
       setOrganization(
         organizationResult.data as Organization,
       );
@@ -352,11 +438,8 @@ export default function EnterpriseStaff() {
     }
 
     if (currentMembership.role === 'admin') {
-      return (
-        target.role !== 'admin' &&
-        target.role !== 'owner'
-      );
-    }
+  return target.role !== 'admin';
+}
 
     return false;
   }
@@ -484,6 +567,52 @@ export default function EnterpriseStaff() {
       setError(errorMessage(caughtError));
     } finally {
       setInviteLoading(false);
+    }
+  }
+
+  async function handleProfileLink(
+    profileId: string,
+  ) {
+    if (!currentMembership) {
+      setError(
+        'Your organisation membership is unavailable.',
+      );
+      return;
+    }
+
+    setProfileLinkLoading(true);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const { error: linkError } =
+        await supabase.rpc(
+          'enterprise_link_member_profile',
+          {
+            p_membership_id:
+              currentMembership.id,
+            p_profile_id: profileId,
+          },
+        );
+
+      if (linkError) {
+        throw linkError;
+      }
+
+      setMessage(
+        'Your ZebraLink card is now linked to this organisation.',
+      );
+
+      await loadStaff();
+    } catch (caughtError) {
+      console.error(
+        'Enterprise profile link failed:',
+        caughtError,
+      );
+
+      setError(errorMessage(caughtError));
+    } finally {
+      setProfileLinkLoading(false);
     }
   }
 
@@ -711,7 +840,8 @@ export default function EnterpriseStaff() {
           </h1>
 
           <p className="text-muted-foreground mt-2">
-            Sign in to access your Enterprise workspace.
+            Sign in to access your Enterprise
+            workspace.
           </p>
 
           <Button
@@ -734,12 +864,15 @@ export default function EnterpriseStaff() {
           </h1>
 
           <p className="text-muted-foreground mt-2">
-            Return to Enterprise and select an organisation.
+            Return to Enterprise and select an
+            organisation.
           </p>
 
           <Button
             className="mt-6"
-            onClick={() => navigate('/enterprise')}
+            onClick={() =>
+              navigate('/enterprise')
+            }
           >
             Back to Enterprise
           </Button>
@@ -780,12 +913,15 @@ export default function EnterpriseStaff() {
           </h1>
 
           <p className="text-muted-foreground mt-3">
-            You do not have an active membership in this organisation.
+            You do not have an active membership in
+            this organisation.
           </p>
 
           <Button
             className="mt-6"
-            onClick={() => navigate('/enterprise')}
+            onClick={() =>
+              navigate('/enterprise')
+            }
           >
             Back to Enterprise
           </Button>
@@ -1048,9 +1184,11 @@ export default function EnterpriseStaff() {
 
             <div className="flex flex-wrap items-center gap-2 mt-4">
               <span className="rounded-full border border-border px-3 py-1 text-xs font-medium">
-                {roleLabels[
-                  currentMembership.role
-                ]}
+                {
+                  roleLabels[
+                    currentMembership.role
+                  ]
+                }
               </span>
 
               <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
@@ -1089,6 +1227,154 @@ export default function EnterpriseStaff() {
           </div>
         )}
 
+        <section className="mt-8 rounded-2xl border border-border bg-card p-5 md:p-7">
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <div className="flex items-center gap-2">
+                <UserRoundCheck className="w-5 h-5 text-primary" />
+
+                <h2 className="text-xl font-bold">
+                  My ZebraLink Card
+                </h2>
+              </div>
+
+              <p className="text-sm text-muted-foreground mt-2 max-w-2xl">
+                Link one of your ZebraLink cards to
+                your organisation membership. This
+                becomes the identity used for
+                official representative
+                verification.
+              </p>
+            </div>
+
+            {myProfileLink && (
+              <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                Linked to organisation
+              </span>
+            )}
+          </div>
+
+          {myProfiles.length === 0 ? (
+            <div className="mt-6 rounded-xl border border-border bg-background p-5">
+              <p className="font-medium">
+                No active ZebraLink card found
+              </p>
+
+              <p className="text-sm text-muted-foreground mt-1">
+                Create or activate a ZebraLink card
+                before linking your organisation
+                identity.
+              </p>
+
+              <Button
+                className="mt-4"
+                variant="outline"
+                onClick={() =>
+                  navigate('/my-card')
+                }
+              >
+                Go to My Card
+              </Button>
+            </div>
+          ) : (
+            <div className="mt-6 space-y-3">
+              {myProfiles.map((profile) => {
+                const linked =
+                  myProfileLink?.profile_id ===
+                  profile.id;
+
+                return (
+                  <div
+                    key={profile.id}
+                    className="rounded-xl border border-border bg-background p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-4 min-w-0">
+                      {profile.profile_photo_url ? (
+                        <img
+                          src={
+                            profile.profile_photo_url
+                          }
+                          alt=""
+                          className="w-14 h-14 rounded-xl object-cover border border-border"
+                        />
+                      ) : (
+                        <div className="w-14 h-14 rounded-xl border border-border bg-muted flex items-center justify-center font-bold text-muted-foreground">
+                          {(
+                            profile.name ??
+                            profile.username ??
+                            'Z'
+                          )
+                            .slice(0, 1)
+                            .toUpperCase()}
+                        </div>
+                      )}
+
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-semibold">
+                            {profile.name ||
+                              profile.username}
+                          </p>
+
+                          {profile.is_primary && (
+                            <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+                              Primary card
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-sm text-muted-foreground">
+                          @{profile.username}
+                        </p>
+
+                        {(profile.title ||
+                          profile.company) && (
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {[
+                              profile.title,
+                              profile.company,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {linked ? (
+                      <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                        <ShieldCheck className="w-4 h-4" />
+                        Linked
+                      </div>
+                    ) : myProfileLink ? (
+                      <span className="text-sm text-muted-foreground">
+                        Another card is already linked
+                      </span>
+                    ) : (
+                      <Button
+                        disabled={
+                          profileLinkLoading
+                        }
+                        onClick={() =>
+                          void handleProfileLink(
+                            profile.id,
+                          )
+                        }
+                      >
+                        {profileLinkLoading && (
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        )}
+
+                        Link to organisation
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         {canManage && (
           <section className="mt-8 rounded-2xl border border-border bg-card p-5 md:p-7">
             <div className="flex items-start gap-3">
@@ -1102,7 +1388,9 @@ export default function EnterpriseStaff() {
                 </h2>
 
                 <p className="text-sm text-muted-foreground mt-1">
-                  Create an organisation invitation and assign the initial access level.
+                  Create an organisation invitation
+                  and assign the initial access
+                  level.
                 </p>
               </div>
             </div>
@@ -1135,7 +1423,8 @@ export default function EnterpriseStaff() {
                   value={inviteRole}
                   onChange={(event) =>
                     setInviteRole(
-                      event.target.value as Exclude<
+                      event.target
+                        .value as Exclude<
                         OrganizationRole,
                         'owner'
                       >,
@@ -1253,7 +1542,9 @@ export default function EnterpriseStaff() {
                 </h2>
 
                 <p className="text-sm text-muted-foreground mt-1">
-                  Owners and Admins manage invitations, roles and membership changes.
+                  Owners and Admins manage
+                  invitations, roles and membership
+                  changes.
                 </p>
               </div>
             </div>
@@ -1322,7 +1613,12 @@ export default function EnterpriseStaff() {
               </p>
 
               <p className="text-sm text-muted-foreground mt-1">
-                Owner protection, role boundaries, suspension, removal and membership changes remain enforced by the Enterprise database functions rather than trusting the browser interface.
+                Owner protection, role boundaries,
+                suspension, removal and membership
+                changes remain enforced by the
+                Enterprise database functions
+                rather than trusting the browser
+                interface.
               </p>
             </div>
           </div>

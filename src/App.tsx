@@ -28,6 +28,9 @@ import EnterpriseDashboard from "./pages/EnterpriseDashboard";
 import EnterpriseStaff from "./pages/EnterpriseStaff";
 import EnterpriseInvite from "./pages/EnterpriseInvite";
 import EnterpriseTeams from "./pages/EnterpriseTeams";
+import EnterpriseLeads from './pages/EnterpriseLeads';
+import EnterpriseVerification from "./pages/EnterpriseVerification";
+import PublicRepresentativeVerification from "./pages/PublicRepresentativeVerification";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -97,6 +100,21 @@ const App = () => (
 <Route
   path="/enterprise/teams"
   element={<EnterpriseTeams />}
+/>
+
+<Route
+  path="/enterprise/leads"
+  element={<EnterpriseLeads />}
+/>
+
+<Route
+  path="/enterprise/verification"
+  element={<EnterpriseVerification />}
+/>
+
+<Route
+  path="/verify/representative/:token"
+  element={<PublicRepresentativeVerification />}
 />
 
   <Route
