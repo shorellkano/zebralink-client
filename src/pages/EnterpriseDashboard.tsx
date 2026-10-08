@@ -270,108 +270,144 @@ export default function EnterpriseDashboard() {
   }
 
   if (!selectedContext) {
-    return (
-      <div className="min-h-screen bg-background">
-        <header className="border-b border-border bg-background/95 backdrop-blur">
-          <div className="container mx-auto px-4 py-4 flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="flex items-center gap-3"
-            >
-              <img
-                src={zebraLinkLogo}
-                alt="ZebraLink"
-                className="w-9 h-9"
-              />
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border bg-background/95 backdrop-blur">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="flex items-center gap-3"
+          >
+            <img
+              src={zebraLinkLogo}
+              alt="ZebraLink"
+              className="w-9 h-9"
+            />
 
-              <div className="text-left">
-                <p className="font-bold leading-none">
-                  ZebraLink
+            <div className="text-left">
+              <p className="font-bold leading-none">
+                ZebraLink
+              </p>
+
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Enterprise
+              </p>
+            </div>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/dashboard')}
+              className="hidden sm:inline-flex"
+            >
+              ← Dashboard
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/my-card')}
+              className="hidden sm:inline-flex"
+            >
+              My Cards
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => void handleSignOut()}
+              aria-label="Sign out"
+            >
+              <LogOut className="w-5 h-5" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-12 md:py-16">
+        <div className="max-w-xl mx-auto text-center">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-5">
+            <Building2 className="w-8 h-8 text-primary" />
+          </div>
+
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4">
+            You're not part of an Enterprise workspace yet
+          </h1>
+
+          <p className="text-muted-foreground leading-relaxed">
+            ZebraLink Enterprise workspaces are used by organisations
+            to manage staff, teams, leads and representative
+            verification.
+          </p>
+
+          <div className="mt-7 rounded-2xl border border-border bg-card p-5 text-left">
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+
+              <div>
+                <p className="font-semibold">
+                  Have you been invited by an organisation?
                 </p>
 
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  Enterprise
+                <p className="text-sm text-muted-foreground leading-relaxed mt-2">
+                  Open the secure invitation link sent to your email.
+                  Sign in or create your ZebraLink account using the
+                  same email address that received the invitation.
                 </p>
               </div>
-            </button>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  navigate('/dashboard')
-                }
-              >
-                ← Dashboard
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  navigate('/my-card')
-                }
-                className="hidden sm:inline-flex"
-              >
-                My Cards
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() =>
-                  void handleSignOut()
-                }
-                aria-label="Sign out"
-              >
-                <LogOut className="w-5 h-5" />
-              </Button>
             </div>
           </div>
-        </header>
 
-        <main className="container mx-auto px-4 py-16">
-          <div className="max-w-xl mx-auto text-center">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-5">
-              <Building2 className="w-8 h-8 text-primary" />
-            </div>
+          <div className="mt-6 rounded-2xl border border-border bg-card/60 p-5 text-left">
+            <div className="flex items-start gap-3">
+              <Building2 className="w-5 h-5 text-primary mt-0.5 shrink-0" />
 
-            <h1 className="text-3xl font-extrabold tracking-tight mb-3">
-              No organisation workspace yet
-            </h1>
+              <div>
+                <p className="font-semibold">
+                  Want ZebraLink for your organisation?
+                </p>
 
-            <p className="text-muted-foreground leading-relaxed mb-7">
-              Your account is not currently an active
-              member of a ZebraLink Enterprise
-              organisation.
-            </p>
-
-            <div className="flex flex-col sm:flex-row justify-center gap-3">
-              <Button
-                variant="gold"
-                onClick={() =>
-                  navigate('/brands')
-                }
-              >
-                ZebraLink for Brands
-              </Button>
-
-              <Button
-                variant="outline"
-                onClick={() =>
-                  navigate('/dashboard')
-                }
-              >
-                Return to Dashboard
-              </Button>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-2">
+                  Explore ZebraLink for Brands to learn how your
+                  organisation can issue, manage and verify digital
+                  business identities.
+                </p>
+              </div>
             </div>
           </div>
-        </main>
-      </div>
-    );
-  }
+
+          <div className="flex flex-col gap-3 mt-7">
+            <Button
+              variant="gold"
+              size="lg"
+              onClick={() => navigate('/brands')}
+              className="w-full"
+            >
+              ZebraLink for Brands
+            </Button>
+
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => navigate('/my-card')}
+              className="w-full"
+            >
+              Return to My Cards
+            </Button>
+          </div>
+
+          <p className="text-xs text-muted-foreground mt-6">
+            Enterprise access becomes available automatically once
+            your organisation membership is active.
+          </p>
+        </div>
+      </main>
+    </div>
+  );
+}
 
   const { organization, membership } =
     selectedContext;
