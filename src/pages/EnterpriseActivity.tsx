@@ -247,7 +247,11 @@ function getTargetMemberLabel(
 }
 
 if (member.user_id === user?.id) {
-  return "You (Owner)";
+  const roleLabel =
+    member.role.charAt(0).toUpperCase() +
+    member.role.slice(1);
+
+  return `You (${roleLabel})`;
 }
 
 if (member.invited_email) {
