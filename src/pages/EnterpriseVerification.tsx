@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 type Organisation = {
   id: string;
   name: string;
+  verification_status: string;
 };
 
 type Membership = {
@@ -372,13 +373,13 @@ export default function EnterpriseVerification() {
           ] =
             await Promise.all([
               supabase
-                .from("organizations")
-                .select("id, name")
-                .eq(
-                  "id",
-                  organizationId,
-                )
-                .maybeSingle(),
+  .from("organizations")
+  .select("id, name, verification_status")
+  .eq(
+    "id",
+    organizationId,
+  )
+  .maybeSingle(),
 
               supabase
                 .from(
@@ -496,9 +497,19 @@ export default function EnterpriseVerification() {
             throw membersResult.error;
           }
 
-          if (requestResult.error) {
-            throw requestResult.error;
-          }
+         const loadedMembership =
+  membershipResult.data as Membership;
+
+const loadedCanManage =
+  loadedMembership.role === "owner" ||
+  loadedMembership.role === "admin";
+
+if (
+  requestResult.error &&
+  loadedCanManage
+) {
+  throw requestResult.error;
+}
 
           if (
             memberVerificationResult.error
@@ -517,8 +528,8 @@ export default function EnterpriseVerification() {
           );
 
           setCurrentMembership(
-            membershipResult.data as Membership,
-          );
+  loadedMembership,
+);
 
           setMembers(
             (membersResult.data ??
@@ -536,10 +547,11 @@ export default function EnterpriseVerification() {
           );
 
           const latestRequest =
-            (requestResult.data as
-              | VerificationRequest
-              | null) ?? null;
-
+  loadedCanManage
+    ? ((requestResult.data as
+        | VerificationRequest
+        | null) ?? null)
+    : null;
           setRequest(
             latestRequest,
           );
@@ -1088,17 +1100,15 @@ export default function EnterpriseVerification() {
               </p>
             </div>
 
-            {request ? (
-              <StatusBadge
-                status={
-                  request.status
-                }
-              />
-            ) : (
-              <StatusBadge
-                status="not_started"
-              />
-            )}
+            <StatusBadge
+  status={
+    organisation?.verification_status === "verified"
+      ? "approved"
+      : request
+        ? request.status
+        : "not_started"
+  }
+/>
           </div>
 
           {request?.platform_review_notes && (
