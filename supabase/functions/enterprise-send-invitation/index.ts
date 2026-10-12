@@ -26,14 +26,30 @@ Deno.serve(async (req: Request) => {
   const requestOrigin =
     normalizeOrigin(req.headers.get("Origin"));
 
+  const additionalAllowedOrigins =
+    (Deno.env.get("CORS_ALLOWED_ORIGINS") ?? "")
+      .split(",")
+      .map((origin) =>
+        normalizeOrigin(origin.trim()),
+      )
+      .filter(Boolean);
+
+  const allowedOrigins = new Set(
+    [
+      appOrigin,
+      ...additionalAllowedOrigins,
+    ].filter(Boolean),
+  );
+
   const originAllowed =
-    Boolean(appOrigin) &&
-    (!requestOrigin || requestOrigin === appOrigin);
+    !requestOrigin ||
+    allowedOrigins.has(requestOrigin);
 
   const corsHeaders = {
     "Access-Control-Allow-Origin":
-      requestOrigin === appOrigin
-        ? appOrigin
+      requestOrigin &&
+      allowedOrigins.has(requestOrigin)
+        ? requestOrigin
         : "",
     "Access-Control-Allow-Headers":
       "authorization, x-client-info, apikey, content-type",
