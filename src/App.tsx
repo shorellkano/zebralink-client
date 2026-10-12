@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 
+
 import Index from "./pages/Index";
 import BusinessCardLeadCapture from "./pages/BusinessCardLeadCapture";
 import PaperBusinessCardAlternative from "./pages/PaperBusinessCardAlternative";
@@ -30,7 +31,9 @@ import EnterpriseInvite from "./pages/EnterpriseInvite";
 import EnterpriseTeams from "./pages/EnterpriseTeams";
 import EnterpriseLeads from './pages/EnterpriseLeads';
 import EnterpriseVerification from "./pages/EnterpriseVerification";
+import EnterpriseActivity from "./pages/EnterpriseActivity";
 import PublicRepresentativeVerification from "./pages/PublicRepresentativeVerification";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -91,6 +94,10 @@ const App = () => (
   path="/enterprise/staff"
   element={<EnterpriseStaff />}
 />
+<Route
+  path="/enterprise/activity"
+  element={<EnterpriseActivity />}
+/>
 
 <Route
   path="/enterprise/invite/:token"
@@ -112,10 +119,7 @@ const App = () => (
   element={<EnterpriseVerification />}
 />
 
-<Route
-  path="/verify/representative/:token"
-  element={<PublicRepresentativeVerification />}
-/>
+
 
   <Route
     path="/:username"
