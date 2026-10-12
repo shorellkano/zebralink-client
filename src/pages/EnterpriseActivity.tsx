@@ -25,6 +25,16 @@ type Membership = {
   status: string;
 };
 
+type OrganizationMember = {
+  id: string;
+  user_id: string | null;
+  invited_email: string | null;
+  employee_reference: string | null;
+  job_title: string | null;
+  role: string;
+  status: string;
+};
+
 type AuditLog = {
   id: string;
   organization_id: string;
@@ -63,8 +73,10 @@ export default function EnterpriseActivity() {
     useState<Membership | null>(null);
 
   const [logs, setLogs] =
-    useState<AuditLog[]>([]);
+  useState<AuditLog[]>([]);
 
+const [members, setMembers] =
+  useState<OrganizationMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -145,24 +157,44 @@ export default function EnterpriseActivity() {
           return;
         }
 
-        const logsResult = await supabase
-          .from("organization_audit_logs")
-          .select(
-            "id, organization_id, actor_user_id, target_member_id, action, metadata, created_at",
-          )
-          .eq("organization_id", organizationId)
-          .order("created_at", {
-            ascending: false,
-          })
-          .limit(100);
+        const [
+  logsResult,
+  membersResult,
+] = await Promise.all([
+  supabase
+    .from("organization_audit_logs")
+    .select(
+      "id, organization_id, actor_user_id, target_member_id, action, metadata, created_at",
+    )
+    .eq("organization_id", organizationId)
+    .order("created_at", {
+      ascending: false,
+    })
+    .limit(100),
 
-        if (logsResult.error) {
-          throw logsResult.error;
-        }
+  supabase
+    .from("organization_members")
+    .select(
+      "id, user_id, invited_email, employee_reference, job_title, role, status",
+    )
+    .eq("organization_id", organizationId),
+]);
 
-        setLogs(
-          (logsResult.data ?? []) as AuditLog[],
-        );
+if (logsResult.error) {
+  throw logsResult.error;
+}
+
+if (membersResult.error) {
+  throw membersResult.error;
+}
+
+setLogs(
+  (logsResult.data ?? []) as AuditLog[],
+);
+
+setMembers(
+  (membersResult.data ?? []) as OrganizationMember[],
+);
       } catch (caughtError) {
         console.error(
           "Unable to load enterprise activity:",
@@ -186,10 +218,52 @@ export default function EnterpriseActivity() {
     void loadActivity();
   }, [loadActivity]);
 
-  const activityCount = useMemo(
-    () => logs.length,
-    [logs],
+ const activityCount = useMemo(
+  () => logs.length,
+  [logs],
+);
+
+const memberLookup = useMemo(() => {
+  return new Map(
+    members.map((member) => [
+      member.id,
+      member,
+    ]),
   );
+}, [members]);
+
+function getTargetMemberLabel(
+  targetMemberId: string | null,
+) {
+  if (!targetMemberId) {
+    return "Organisation event";
+  }
+
+  const member =
+    memberLookup.get(targetMemberId);
+
+  if (!member) {
+  return "Staff member";
+}
+
+if (member.user_id === user?.id) {
+  return "You (Owner)";
+}
+
+if (member.invited_email) {
+  return member.invited_email;
+}
+
+  if (member.employee_reference) {
+    return `Staff ${member.employee_reference}`;
+  }
+
+  if (member.job_title) {
+    return member.job_title;
+  }
+
+  return "Staff member";
+}
 
   if (loading) {
     return (
@@ -357,10 +431,12 @@ export default function EnterpriseActivity() {
                           </div>
 
                           <div className="mt-1 text-sm text-slate-400">
-                            {log.target_member_id
-                              ? `Target member: ${log.target_member_id}`
-                              : "Organisation event"}
-                          </div>
+  {log.target_member_id
+    ? `Target staff: ${getTargetMemberLabel(
+        log.target_member_id,
+      )}`
+    : "Organisation event"}
+</div>
 
                           {log.metadata &&
                             Object.keys(
