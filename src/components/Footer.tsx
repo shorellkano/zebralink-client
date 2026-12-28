@@ -23,8 +23,7 @@ export function Footer() {
             </Link>
 
             <p className="mt-3 text-xs text-muted-foreground max-w-sm leading-relaxed">
-              Digital and NFC business cards for African professionals,
-              entrepreneurs, teams and companies.
+              Digital and NFC business cards for professionals, brands and organisations.
             </p>
 
             <p className="mt-3 text-xs text-muted-foreground">
@@ -50,6 +49,13 @@ export function Footer() {
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 For Brands
+              </Link>
+
+              <Link
+                to="/for-enterprise"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                For Enterprise
               </Link>
 
               <Link

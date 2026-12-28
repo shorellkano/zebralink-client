@@ -17,6 +17,7 @@
     "type PageMetaOptions"
   ],
   "publicSeoRoutes": [
+    "/for-enterprise",
     "/digital-business-card-nigeria",
     "/nfc-business-card-nigeria",
     "/business-card-lead-capture",

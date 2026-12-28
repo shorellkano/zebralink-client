@@ -23,6 +23,14 @@ const SITE = 'https://zebralinkcard.com';
 
 const pages = [
   {
+    path: '/for-enterprise',
+    title: 'ZebraLink Enterprise | Representative Verification & Organisation-Owned Leads',
+    description: 'Help customers verify who represents your organisation, while ensuring business relationships and captured leads remain with the organisation. Request a ZebraLink Enterprise demonstration.',
+    h1: 'ZebraLink Enterprise: Your people. Your reputation. Your business relationships.',
+    intro: 'Help customers verify who represents your organisation, while ensuring business relationships and captured leads remain with the organisation.',
+    ogType: 'website',
+  },
+  {
     path: '/digital-business-card-nigeria',
 
     title:
