@@ -8,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 
 
 import Index from "./pages/Index";
+import EnterpriseMarketing from "./pages/EnterpriseMarketing";
 import BusinessCardLeadCapture from "./pages/BusinessCardLeadCapture";
 import PaperBusinessCardAlternative from "./pages/PaperBusinessCardAlternative";
 import NfcVsQrGuide from "./pages/NfcVsQrGuide";
@@ -46,6 +47,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
   <Route path="/" element={<Index />} />
+  <Route path="/for-enterprise" element={<EnterpriseMarketing />} />
   <Route path="/auth" element={<Auth />} />
   <Route path="/dashboard" element={<Dashboard />} />
   <Route path="/my-card" element={<MyCard />} />
@@ -136,3 +138,4 @@ const App = () => (
 );
 
 export default App;
+

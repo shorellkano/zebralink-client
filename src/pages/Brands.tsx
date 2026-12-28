@@ -13,7 +13,7 @@ import zebraLinkLogo from '@/assets/zebralink-logo.png';
 const WHATSAPP = '2348027244825';
 
 const GOLD = 'linear-gradient(135deg, #b8860b 0%, #d4a520 25%, #f5c518 50%, #ffd700 70%, #c8a000 100%)';
-const CARD_BG = 'linear-gradient(160deg, #0b0b1a 0%, #12103a 45%, #0c0b1c 100%)';
+const CARD_BG = 'linear-gradient(160deg, #16439e 0%, #246bcd 45%, #123c90 100%)';
 const CARD_SHADOW = `
   0 40px 80px rgba(0,0,0,0.9),
   0 20px 40px rgba(0,0,0,0.7),
@@ -187,7 +187,7 @@ function CardMockup() {
               {/* Magnetic stripe */}
               <div style={{
                 position: 'absolute', top: '28px', left: 0, right: 0, height: '36px',
-                background: 'linear-gradient(to bottom, #1a1a1a 0%, #0a0a0a 50%, #1a1a1a 100%)',
+                background: 'linear-gradient(to bottom, #16439e 0%, #123c90 50%, #16439e 100%)',
                 boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.8), inset 0 -2px 4px rgba(0,0,0,0.8)',
               }} />
 
@@ -427,3 +427,4 @@ export default function Brands() {
     </div>
   );
 }
+
