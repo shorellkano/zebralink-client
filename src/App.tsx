@@ -123,6 +123,9 @@ const App = () => (
 
 
 
+  <Route path="/verify/representative/:token" element={<PublicRepresentativeVerification />} />
+  <Route path="/verify/representative" element={<PublicRepresentativeVerification />} />
+
   <Route
     path="/:username"
     element={<PublicProfile />}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { usePageMeta } from "@/hooks/use-page-meta";
 
 type VerificationResult = {
   verification_result: string;
@@ -20,59 +21,74 @@ type VerificationResult = {
 export default function PublicRepresentativeVerification() {
   const { token } = useParams<{ token: string }>();
 
-  const [result, setResult] = useState<VerificationResult | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [invalid, setInvalid] = useState(false);
+  usePageMeta({
+    title: "Representative Verification | ZebraLink",
+    description: "Check the current status of a ZebraLink representative credential.",
+    canonical: "https://zebralinkcard.com/verify/representative",
+    noIndex: true,
+  });
+
+  type VerificationState =
+    | { token: string | undefined; status: "loading" | "invalid" | "unavailable" }
+    | { token: string; status: "ready"; result: VerificationResult };
+
+  const [state, setState] = useState<VerificationState>({
+    token,
+    status: "loading",
+  });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
     const verifyRepresentative = async () => {
-      if (!token) {
-        setInvalid(true);
-        setLoading(false);
+      if (!token || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) {
+        setState({ token, status: "invalid" });
         return;
       }
 
-      setLoading(true);
-      setInvalid(false);
+      setState({ token, status: "loading" });
 
       try {
         const { data, error } = await supabase.rpc(
           "enterprise_public_verify_representative" as never,
-          {
-            p_token: token,
-          } as never
+          { p_token: token } as never
         );
 
+        if (cancelled) return;
         if (error) {
-          console.error("Representative verification failed:", error);
-          setInvalid(true);
+          console.error("Representative verification request failed:", error.code);
+          setState({ token, status: "unavailable" });
           return;
         }
 
-        const rows = data as unknown as VerificationResult[];
-
-        if (!rows || rows.length === 0) {
-          setInvalid(true);
+        const rows = data as unknown as VerificationResult[] | null;
+        if (!Array.isArray(rows)) {
+          setState({ token, status: "unavailable" });
           return;
         }
 
-        setResult(rows[0]);
-      } catch (error) {
-        console.error(error);
-        setInvalid(true);
-      } finally {
-        setLoading(false);
+        setState(rows[0]
+          ? { token, status: "ready", result: rows[0] }
+          : { token, status: "invalid" });
+      } catch {
+        if (!cancelled) setState({ token, status: "unavailable" });
       }
     };
 
-    verifyRepresentative();
-  }, [token]);
+    void verifyRepresentative();
+    return () => { cancelled = true; };
+  }, [token, attempt]);
+
+  // Never display results belonging to a different credential during navigation.
+  const loading = state.token !== token || state.status === "loading";
+  const result = state.status === "ready" && state.token === token ? state.result : null;
+  const unavailable = state.status === "unavailable";
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#07152f] text-white flex items-center justify-center px-6">
+      <main className="min-h-screen bg-background text-white flex items-center justify-center px-6">
         <div className="text-center">
-          <div className="mx-auto mb-5 h-12 w-12 rounded-full border-4 border-yellow-400 border-t-transparent animate-spin" />
+          <div className="mx-auto mb-5 h-12 w-12 rounded-full border-4 border-primary border-t-transparent animate-spin" />
           <h1 className="text-xl font-semibold">Verifying representative</h1>
           <p className="mt-2 text-slate-400">
             Checking this ZebraLink credential...
@@ -82,42 +98,74 @@ export default function PublicRepresentativeVerification() {
     );
   }
 
-  if (invalid || !result) {
+  if (!result) {
     return (
-      <main className="min-h-screen bg-[#07152f] text-white px-6 py-12">
+      <main className="min-h-screen bg-background text-white px-6 py-12">
         <div className="mx-auto max-w-xl">
-          <div className="rounded-3xl border border-red-500/30 bg-[#10203f] p-8 text-center shadow-xl">
+          <div className="rounded-3xl border border-red-500/30 bg-white/5 p-8 text-center shadow-xl">
             <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10 text-3xl text-red-400">
               !
             </div>
 
-            <h1 className="text-3xl font-bold">Credential not recognised</h1>
+            <h1 className="text-3xl font-bold">{unavailable ? "Verification temporarily unavailable" : "Credential not recognised"}</h1>
 
             <p className="mt-4 leading-7 text-slate-300">
-              ZebraLink could not verify this representative credential.
-              The link may be invalid, revoked or no longer available.
+              {unavailable
+                ? "ZebraLink could not complete the check. Do not treat this as a verified credential. Please try again."
+                : "ZebraLink could not verify this representative credential. The link may be invalid, revoked or no longer available."}
             </p>
 
+            {unavailable && (
+              <button
+                type="button"
+                onClick={() => {
+                  setState({ token, status: "loading" });
+                  setAttempt((previous) => previous + 1);
+                }}
+                className="mt-6 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground"
+              >
+                Try again
+              </button>
+            )}
+            <div>
             <Link
               to="/"
-              className="mt-8 inline-flex rounded-xl border border-yellow-400 px-5 py-3 font-semibold text-yellow-400"
+              className="mt-8 inline-flex rounded-xl border border-primary px-5 py-3 font-semibold text-primary"
             >
               Visit ZebraLink
             </Link>
+            </div>
           </div>
         </div>
       </main>
     );
   }
 
-  const fullyVerified = result.verification_result === "verified";
-
   const inactive =
     result.verification_result === "inactive" ||
     result.representative_active === false;
 
+  const fullyVerified =
+    !inactive &&
+    result.verification_result === "verified" &&
+    result.organization_verified === true &&
+    result.representative_active === true &&
+    result.representative_verified === true;
+
+  const organisationName =
+    result.organization_name || result.organization_legal_name || "Organisation not identified";
+
+  // Only expose ordinary web links, not arbitrary URL schemes.
+  let organisationWebsite: string | null = null;
+  if (result.organization_website) {
+    try {
+      const url = new URL(result.organization_website);
+      if (url.protocol === "https:" || url.protocol === "http:") organisationWebsite = url.href;
+    } catch { /* an invalid organisation URL is not a usable link */ }
+  }
+
   return (
-    <main className="min-h-screen bg-[#07152f] text-white">
+    <main className="min-h-screen bg-background text-white">
       <header className="border-b border-white/10">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-5">
           <div>
@@ -137,10 +185,10 @@ export default function PublicRepresentativeVerification() {
         <div
           className={`rounded-3xl border p-7 shadow-2xl ${
             fullyVerified
-              ? "border-emerald-500/30 bg-[#10203f]"
+              ? "border-emerald-500/30 bg-white/5"
               : inactive
-              ? "border-red-500/30 bg-[#10203f]"
-              : "border-yellow-400/30 bg-[#10203f]"
+              ? "border-red-500/30 bg-white/5"
+              : "border-primary/30 bg-white/5"
           }`}
         >
           <div className="text-center">
@@ -150,7 +198,7 @@ export default function PublicRepresentativeVerification() {
                   ? "bg-emerald-500/10 text-emerald-400"
                   : inactive
                   ? "bg-red-500/10 text-red-400"
-                  : "bg-yellow-400/10 text-yellow-400"
+                  : "bg-primary/10 text-primary"
               }`}
             >
               {fullyVerified ? "✓" : inactive ? "!" : "?"}
@@ -201,10 +249,8 @@ export default function PublicRepresentativeVerification() {
                 </p>
               )}
 
-              <p className="mt-4 font-semibold text-yellow-400">
-                {result.organization_name ||
-                  result.organization_legal_name ||
-                  "Verified organisation"}
+              <p className="mt-4 font-semibold text-primary">
+                {organisationName}
               </p>
             </div>
           </div>
@@ -233,13 +279,13 @@ export default function PublicRepresentativeVerification() {
             </p>
           )}
 
-          {result.organization_website && (
+          {organisationWebsite && (
             <div className="mt-7 text-center">
               <a
-                href={result.organization_website}
+                href={organisationWebsite}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm font-semibold text-yellow-400 hover:underline"
+                className="text-sm font-semibold text-primary hover:underline"
               >
                 Visit organisation website
               </a>
@@ -247,7 +293,7 @@ export default function PublicRepresentativeVerification() {
           )}
         </div>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#10203f] p-5">
+        <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
           <h3 className="font-semibold text-white">
             Why ZebraLink verification matters
           </h3>
@@ -275,7 +321,7 @@ function StatusRow({
   passed: boolean;
 }) {
   return (
-     <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#091831] px-4 py-4">
+     <div className="flex items-center justify-between rounded-xl border border-white/10 bg-background px-4 py-4">
       <span className="text-sm text-slate-300">{label}</span>
 
       <span
